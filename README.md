@@ -2,7 +2,7 @@
 
 Aplikasi SaaS **Ronggo Warsito Pranoto Utomo (RWPU)** untuk **Proyek 1: Startup SaaS & Pitching** pada mata kuliah *Business Intelligence*.
 
-* **URL Live Production:** [https://rwpu-mcsg.vercel.app](https://rwpu-mcsg.vercel.app)
+* **URL Live Production:** [https://rwpu-bi.vercel.app](https://rwpu-bi.vercel.app)
 * **Repository GitHub Target:** [https://github.com/MrAldo2211/BI-RWPU](https://github.com/MrAldo2211/BI-RWPU)
 * **Bot Telegram Live:** [@ronggowarsito_bot](https://t.me/ronggowarsito_bot) (`Ronggo Warsito Pranoto Utomo`)
 * **Kode Link Mode Demo:** `RWPU-DEMO` (`/link RWPU-DEMO`)
@@ -27,13 +27,13 @@ Aplikasi SaaS **Ronggo Warsito Pranoto Utomo (RWPU)** untuk **Proyek 1: Startup 
    ```powershell
    npm run dev
    ```
-   *(Catatan: Untuk menguji serverless API `/api/*` secara lokal bersama frontend, gunakan `npx vercel dev` atau langsung uji di URL live `https://rwpu-mcsg.vercel.app`).*
+   *(Catatan: Untuk menguji serverless API `/api/*` secara lokal bersama frontend, gunakan `npx vercel dev` atau langsung uji di URL live `https://rwpu-bi.vercel.app`).*
 
 ---
 
 ## Cara Menyambungkan Meta WhatsApp Cloud API (Setelah Dapat Key dari Teman Kelompok)
 
-Backend webhook WhatsApp sudah aktif di `https://rwpu-mcsg.vercel.app/api/webhook-whatsapp`. Untuk mengaktifkannya:
+Backend webhook WhatsApp sudah aktif di `https://rwpu-bi.vercel.app/api/webhook-whatsapp`. Untuk mengaktifkannya:
 
 1. Buka **Vercel Dashboard → Project `rwpu` → Settings → Environment Variables**, lalu tambahkan/isi:
    * `WHATSAPP_ACCESS_TOKEN` = *(Access Token dari Meta Developers → WhatsApp → API Setup)*
@@ -41,7 +41,7 @@ Backend webhook WhatsApp sudah aktif di `https://rwpu-mcsg.vercel.app/api/webhoo
    * *(Pastikan `WHATSAPP_VERIFY_TOKEN` bernilai `rwpu_verify_2026`)*
 2. Lakukan **Redeploy** pada deployment terbaru di Vercel.
 3. Di **Meta Developers → WhatsApp → Configuration**, isi:
-   * **Callback URL:** `https://rwpu-mcsg.vercel.app/api/webhook-whatsapp`
+   * **Callback URL:** `https://rwpu-bi.vercel.app/api/webhook-whatsapp`
    * **Verify Token:** `rwpu_verify_2026`
    * Klik **Verify and Save**, lalu **Subscribe** pada field `messages`.
 
@@ -49,7 +49,7 @@ Backend webhook WhatsApp sudah aktif di `https://rwpu-mcsg.vercel.app/api/webhoo
 
 ## Naskah Demo 4 Menit di Depan Dosen
 
-1. **Landing Page:** Buka `https://rwpu-mcsg.vercel.app` (atau scan QR Code di Slide 1 PPT) → klik **Coba Demo Interaktif (Tanpa Login)**.
+1. **Landing Page:** Buka `https://rwpu-bi.vercel.app` (atau scan QR Code di Slide 1 PPT) → klik **Coba Demo Interaktif (Tanpa Login)**.
 2. **Demo Live Telegram dari HP:** Buka `@ronggowarsito_bot` di Telegram HP (pastikan terhubung dengan `/link RWPU-DEMO`), kirim pesan bebas atau foto struk belanja asli → tunjukkan layar proyektor menerima transaksi **secara real-time tanpa refresh**!
 3. **Demo Scan Struk & Multi-Transaksi di Web:** Di tab **Chat & Scan Struk AI**, klik uji kalimat gabungan kompleks atau unggah foto struk belanja asli.
 4. **Simulasi HPP & Tanya Gemini AI:** Di **Analisis Produk & HPP**, geser slider harga jual menu *Sambal Matah*; di **Insight BI & Stok**, ajukan pertanyaan ke **Asisten BI (Gemini AI)** dan klik **Catat Restock**.

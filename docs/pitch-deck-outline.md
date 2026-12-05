@@ -21,7 +21,7 @@
 * **Judul:** **Ronggo Warsito Pranoto Utomo (RWPU)**
 * **One-Liner:** *"Asisten Keuangan & Mini Business Intelligence berbasis Chat AI (Telegram, WhatsApp & Web) yang membantu UMKM Indonesia mencatat transaksi dalam 5 detik dan tahu pasti untung-rugi setiap hari."*
 * **Identitas Kelompok:** Nama anggota, NIM, Kelas, Mata Kuliah Business Intelligence.
-* **Live App & Bot:** [https://rwpu-mcsg.vercel.app](https://rwpu-mcsg.vercel.app) • Bot Telegram: `@ronggowarsito_bot`
+* **Live App & Bot:** [https://rwpu-bi.vercel.app](https://rwpu-bi.vercel.app) • Bot Telegram: `@ronggowarsito_bot`
 
 ### Slide 2 — Masalah yang Ingin Diselesaikan
 Mayoritas pelaku UMKM mikro-kecil di Indonesia menghadapi 4 kendala utama:
@@ -37,7 +37,7 @@ Mayoritas pelaku UMKM mikro-kecil di Indonesia menghadapi 4 kendala utama:
 
 ### Slide 4 — Produk / Prototype (Tampilan & Cara Kerja)
 * **Alur Kerja:** Input WhatsApp (Teks/Suara/Struk) → Ekstraksi Data Otomatis → Dashboard BI & Rekomendasi Harian.
-* **Demo Langsung (Live Prototype):** Buka aplikasi web **Ronggo Warsito Pranoto Utomo (RWPU)** di `https://rwpu-mcsg.vercel.app` (atau `http://localhost:5173`), demokan **Bot Telegram Live (`@ronggowarsito_bot`)**, tab **Chat & Scan Struk AI**, **Dashboard**, **Analisis HPP (What-If)**, **Insight Stok**, dan **Unduh Laporan PDF**.
+* **Demo Langsung (Live Prototype):** Buka aplikasi web **Ronggo Warsito Pranoto Utomo (RWPU)** di `https://rwpu-bi.vercel.app` (atau `http://localhost:5173`), demokan **Bot Telegram Live (`@ronggowarsito_bot`)**, tab **Chat & Scan Struk AI**, **Dashboard**, **Analisis HPP (What-If)**, **Insight Stok**, dan **Unduh Laporan PDF**.
 
 ### Slide 5 — Peluang Pasar (TAM – SAM – SOM Sederhana)
 * **TAM:** Seluruh UMKM di Indonesia (±65 juta unit usaha; rujukan data Kementerian Koperasi & UKM).

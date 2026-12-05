@@ -61,7 +61,7 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
       });
   }, []);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rwpu.vercel.app';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rwpu-bi.vercel.app';
   const waWebhookUrl = `${origin}/api/webhook-whatsapp`;
   const linkCommand = `/link ${business.linkCode || 'RWPU-DEMO'}`;
   const telegramUrl = `https://t.me/${health.telegramBotUsername}`;
