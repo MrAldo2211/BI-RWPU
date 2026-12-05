@@ -1,4 +1,4 @@
-# Kerangka Pitch Deck LabaKu (11 Slide — Sesuai Ketentuan Proyek 1)
+# Kerangka Pitch Deck Ronggo Warsito Pranoto Utomo / RWPU (11 Slide — Sesuai Ketentuan Proyek 1)
 
 > **Catatan Kepatuhan Tugas:** Semua angka studi kasus usaha (*Kedai Kopi & Geprek Nusantara*) dan proyeksi keuangan 12 bulan pada dokumen ini adalah **data simulasi** yang disusun realistis untuk keperluan presentasi Proyek Akhir Business Intelligence.
 
@@ -7,7 +7,7 @@
 ## Pembagian Peran Presentasi (Kelompok 2–4 Mahasiswa)
 
 * **Anggota 1 (Product & Pitch Lead):** Slide 1, 2, 3, 11 (Pembukaan, Masalah, Solusi, Penutup)
-* **Anggota 2 (Tech & Prototype Lead):** Slide 4 (Demo langsung aplikasi web LabaKu)
+* **Anggota 2 (Tech & Prototype Lead):** Slide 4 (Demo langsung aplikasi web Ronggo Warsito Pranoto Utomo / RWPU)
 * **Anggota 3 (Data & BI Lead):** Slide 5, 7, 10 (Ukuran pasar, keunggulan analitik BI, proyeksi keuangan)
 * **Anggota 4 (Marketing & Business Lead):** Slide 6, 8, 9 (Model SaaS, strategi akuisisi UMKM, struktur tim)
 
@@ -18,9 +18,10 @@
 ## Konten Detail Per Slide
 
 ### Slide 1 — Cover & One-Liner Startup
-* **Judul:** **LabaKu**
-* **One-Liner:** *"Asisten Keuangan & Mini Business Intelligence berbasis WhatsApp yang membantu UMKM Indonesia mencatat transaksi dalam 5 detik dan tahu pasti untung-rugi setiap hari."*
+* **Judul:** **Ronggo Warsito Pranoto Utomo (RWPU)**
+* **One-Liner:** *"Asisten Keuangan & Mini Business Intelligence berbasis Chat AI (Telegram, WhatsApp & Web) yang membantu UMKM Indonesia mencatat transaksi dalam 5 detik dan tahu pasti untung-rugi setiap hari."*
 * **Identitas Kelompok:** Nama anggota, NIM, Kelas, Mata Kuliah Business Intelligence.
+* **Live App & Bot:** [https://rwpu-mcsg.vercel.app](https://rwpu-mcsg.vercel.app) • Bot Telegram: `@ronggowarsito_bot`
 
 ### Slide 2 — Masalah yang Ingin Diselesaikan
 Mayoritas pelaku UMKM mikro-kecil di Indonesia menghadapi 4 kendala utama:
@@ -36,7 +37,7 @@ Mayoritas pelaku UMKM mikro-kecil di Indonesia menghadapi 4 kendala utama:
 
 ### Slide 4 — Produk / Prototype (Tampilan & Cara Kerja)
 * **Alur Kerja:** Input WhatsApp (Teks/Suara/Struk) → Ekstraksi Data Otomatis → Dashboard BI & Rekomendasi Harian.
-* **Demo Langsung (Live Prototype):** Buka aplikasi web **LabaKu** di `http://localhost:5173`, demokan tab **Simulasi WhatsApp**, **Dashboard**, **Analisis HPP (What-If)**, **Insight Stok**, dan **Unduh Laporan PDF**.
+* **Demo Langsung (Live Prototype):** Buka aplikasi web **Ronggo Warsito Pranoto Utomo (RWPU)** di `https://rwpu-mcsg.vercel.app` (atau `http://localhost:5173`), demokan **Bot Telegram Live (`@ronggowarsito_bot`)**, tab **Chat & Scan Struk AI**, **Dashboard**, **Analisis HPP (What-If)**, **Insight Stok**, dan **Unduh Laporan PDF**.
 
 ### Slide 5 — Peluang Pasar (TAM – SAM – SOM Sederhana)
 * **TAM:** Seluruh UMKM di Indonesia (±65 juta unit usaha; rujukan data Kementerian Koperasi & UKM).
@@ -50,7 +51,7 @@ Model **Freemium SaaS Berlangganan Bulanan**:
 * **Paket Pro Multi-Outlet (Rp79.000/bln):** Hingga 3 cabang/kasir + integrasi rekap platform ojek online.
 
 ### Slide 7 — Kompetitor & Keunggulan Produk
-| Aspek | Catat Manual / Buku | BukuWarung / BukuKas | Majoo / Moka POS | **LabaKu** |
+| Aspek | Catat Manual / Buku | BukuWarung / BukuKas | Majoo / Moka POS | **RWPU** |
 | :--- | :---: | :---: | :---: | :---: |
 | Input semudah chat WhatsApp | Tidak | Tidak | Tidak | **Ya (5 detik)** |
 | Scan foto struk belanja | Tidak | Terbatas | Tidak | **Ya (OCR)** |
@@ -85,8 +86,8 @@ Tampilkan foto/nama anggota tim beserta peran masing-masing (*Product Lead, Tech
 
 1. **"Kenapa UMKM mau bayar Rp29.000/bln kalau catat di buku gratis?"**
    * *Jawab:* Tunjukkan tab **Paket SaaS & ROI** di prototype. Jika UMKM omzet Rp15 juta/bln mengalami kebocoran margin/stok 4% (Rp600.000/bln), biaya Rp29.000 memberi ROI >20x lipat.
-2. **"Apa bedanya LabaKu dengan POS seperti Moka/Majoo?"**
-   * *Jawab:* POS butuh perangkat tablet/printer dan training kasir. LabaKu menyasar jutaan UMKM mikro yang bahkan belum siap pakai POS — cukup lewat WhatsApp yang sudah mereka buka setiap hari.
+2. **"Apa bedanya Ronggo Warsito Pranoto Utomo (RWPU) dengan POS seperti Moka/Majoo?"**
+   * *Jawab:* POS butuh perangkat tablet/printer dan training kasir. RWPU menyasar jutaan UMKM mikro yang bahkan belum siap pakai POS — cukup lewat chat Telegram/WhatsApp yang sudah mereka buka setiap hari.
 3. **"Bagaimana jika biaya API WhatsApp & OCR menggerus margin SaaS?"**
    * *Jawab:* Fitur OCR struk & analitik penuh hanya ada di paket berbayar, dengan pemrosesan teks ringan sehingga biaya infrastruktur per pengguna dijaga di kisaran Rp4.000–Rp6.000/bulan.
 4. **"Apakah data transaksi di prototype ini dari usaha sungguhan?"**

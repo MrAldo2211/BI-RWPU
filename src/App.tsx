@@ -11,7 +11,7 @@ import { ReportsPage } from './components/ReportsPage';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { WhatsAppSimulator } from './components/WhatsAppSimulator';
-import { useLabakuStore } from './hooks/useLabakuStore';
+import { useRwpuStore } from './hooks/useRwpuStore';
 import { AppTab, PeriodFilter } from './types';
 import {
   computeDailyTrend,
@@ -34,7 +34,7 @@ export function App() {
     }, 4000);
   }, []);
 
-  const store = useLabakuStore(showToast);
+  const store = useRwpuStore(showToast);
 
   const [viewMode, setViewMode] = useState<'landing' | 'app'>('landing');
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
@@ -190,7 +190,7 @@ export function App() {
             </main>
 
             <footer className="border-t border-slate-200 bg-white px-6 py-3 text-center text-[11px] text-slate-500">
-              <strong>LabaKu SaaS</strong> •{' '}
+              <strong>Ronggo Warsito Pranoto Utomo (RWPU) SaaS</strong> •{' '}
               {store.business.isDemo ? (
                 <>
                   Menggunakan <strong>Data Simulasi</strong> Studi Kasus UMKM (

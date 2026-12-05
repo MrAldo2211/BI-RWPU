@@ -42,7 +42,7 @@ const TAB_TITLES: Record<AppTab, { title: string; subtitle: string }> = {
   },
   pricing: {
     title: 'Paket Berlangganan SaaS & Kalkulator ROI',
-    subtitle: 'Model bisnis LabaKu & simulasi penghematan untuk UMKM mikro-kecil',
+    subtitle: 'Model bisnis RWPU & simulasi penghematan untuk UMKM mikro-kecil',
   },
 };
 

@@ -86,7 +86,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold">LabaKu AI Assistant</span>
+                  <span className="text-sm font-bold">Ronggo Warsito Pranoto Utomo</span>
                   <span className="rounded bg-emerald-500/30 px-1.5 py-0.5 text-[10px] font-semibold">
                     Gemini AI
                   </span>

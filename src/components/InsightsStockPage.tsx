@@ -179,7 +179,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
         {aiAnswer && (
           <div className="mt-4 rounded-xl border border-emerald-500/30 bg-slate-950/60 p-4 text-xs leading-relaxed text-slate-100 whitespace-pre-line">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1">
-              Jawaban Asisten BI LabaKu:
+              Jawaban Asisten BI RWPU:
             </span>
             {aiAnswer}
           </div>
@@ -193,7 +193,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
             Rekomendasi Cerdas Business Intelligence (Bahasa Praktis UMKM)
           </h2>
           <p className="text-xs text-slate-500">
-            LabaKu menerjemahkan pola transaksi dan stok menjadi keputusan bisnis yang langsung bisa dieksekusi
+            RWPU menerjemahkan pola transaksi dan stok menjadi keputusan bisnis yang langsung bisa dieksekusi
           </p>
         </div>
 

@@ -32,7 +32,7 @@ export function exportProfitLossPdf(params: {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(18);
   doc.setFont('helvetica', 'bold');
-  doc.text('LabaKu — Laporan Laba-Rugi & Analitik UMKM', 14, 14);
+  doc.text('Ronggo Warsito Pranoto Utomo (RWPU) — Laporan Laba-Rugi & Analitik UMKM', 14, 14);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
   doc.text(`${business.name} (${business.category}) • ${business.city}`, 14, 21);
@@ -45,7 +45,7 @@ export function exportProfitLossPdf(params: {
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'bold');
   doc.text(
-    'CATATAN: Laporan ini dihasilkan dari Data Simulasi Prototype LabaKu (Tugas Proyek Akhir Business Intelligence).',
+    'CATATAN: Laporan ini dihasilkan dari Data Simulasi Prototype RWPU (Tugas Proyek Akhir Business Intelligence).',
     18,
     40
   );
@@ -120,7 +120,7 @@ export function exportProfitLossPdf(params: {
     });
   }
 
-  doc.save(`Laporan-LabaKu-${period}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`Laporan-RWPU-${period}-${new Date().toISOString().slice(0, 10)}.pdf`);
 }
 
 export function exportTransactionsCsv(transactions: Transaction[]): void {
@@ -153,7 +153,7 @@ export function exportTransactionsCsv(transactions: Transaction[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `Transaksi-Simulasi-LabaKu-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `Transaksi-Simulasi-RWPU-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

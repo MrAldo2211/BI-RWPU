@@ -114,7 +114,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <span className="font-bold">
                 Deteksi Kebocoran Kas Pribadi: {formatRupiah(kpis.personalLeakage)}
               </span>{' '}
-              pengeluaran non-usaha tercatat dari kas laci. LabaKu memisahkannya otomatis agar laba usaha tetap akurat.
+              pengeluaran non-usaha tercatat dari kas laci. RWPU memisahkannya otomatis agar laba usaha tetap akurat.
             </div>
           </div>
           <button

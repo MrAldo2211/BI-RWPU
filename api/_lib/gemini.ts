@@ -175,7 +175,7 @@ export async function parseWithGemini(params: {
     .map((s) => `- slug: "${s.slug}", nama: "${s.name}", unit: "${s.unit}"`)
     .join('\n');
 
-  const systemInstruction = `Kamu adalah AI parser transaksi keuangan dan OCR struk belanja untuk aplikasi SaaS UMKM Indonesia bernama LabaKu.
+  const systemInstruction = `Kamu adalah AI parser transaksi keuangan dan OCR struk belanja untuk aplikasi SaaS UMKM Indonesia bernama Ronggo Warsito Pranoto Utomo (RWPU).
 Nama usaha: ${businessName}.
 Daftar menu/produk usaha:
 ${productListText || '(belum ada daftar produk)'}
@@ -294,7 +294,7 @@ export async function askBiAdvisorWithGemini(params: {
     };
   }
 
-  const prompt = `Kamu adalah Konsultan Business Intelligence (BI) pribadi untuk pemilik UMKM Indonesia bernama LabaKu.
+  const prompt = `Kamu adalah Konsultan Business Intelligence (BI) pribadi untuk pemilik UMKM Indonesia bernama Ronggo Warsito Pranoto Utomo (RWPU).
 Nama Usaha: ${params.businessName}
 Data KPI Periode Aktif: ${JSON.stringify(params.kpis)}
 Data Performa Produk & HPP: ${JSON.stringify(params.products)}
@@ -306,37 +306,41 @@ Pertanyaan Pemilik Usaha: "${params.question}"
 Jawab dalam bahasa Indonesia yang ramah, praktis, mudah dipahami pemilik warung/UMKM (maksimal 4-5 kalimat atau 3 poin singkat), wajib menyebut angka nyata dalam Rupiah/persentase dari data di atas.`;
 
   try {
-    const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3 },
-        }),
-      }
-    );
+    const models = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.3 },
+          }),
+        }
+      );
 
-    if (!res.ok) {
-      console.error('Gemini advisor error:', res.status, await res.text());
-      return {
-        usedAi: false,
-        answer:
-          'Asisten AI sedang sibuk. Berdasarkan data Anda, prioritaskan restock bahan berstatus Kritis dan naikkan margin menu di bawah 30% lewat Simulasi What-If HPP.',
-      };
+      if (res.ok) {
+        const data = (await res.json()) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        return {
+          usedAi: true,
+          answer: text || 'Belum ada jawaban dari asisten AI.',
+        };
+      }
+
+      console.error(`Gemini advisor error (${model}):`, res.status, await res.text());
     }
 
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
     return {
-      usedAi: true,
-      answer: text || 'Belum ada jawaban dari asisten AI.',
+      usedAi: false,
+      answer:
+        'Asisten AI sedang sibuk. Berdasarkan data Anda, prioritaskan restock bahan berstatus Kritis dan naikkan margin menu di bawah 30% lewat Simulasi What-If HPP.',
     };
   } catch (err) {
     console.error('askBiAdvisorWithGemini error:', err);

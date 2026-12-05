@@ -37,8 +37,8 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
     telegram: true,
     whatsapp: false,
     telegramBotUsername:
-      (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) || 'Labaku_bot',
-    whatsappVerifyToken: 'labaku_verify_2026',
+      (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) || 'ronggowarsito_bot',
+    whatsappVerifyToken: 'rwpu_verify_2026',
   });
 
   useEffect(() => {
@@ -51,8 +51,8 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
             gemini: Boolean(d.gemini),
             telegram: Boolean(d.telegram),
             whatsapp: Boolean(d.whatsapp),
-            telegramBotUsername: d.telegramBotUsername || 'Labaku_bot',
-            whatsappVerifyToken: d.whatsappVerifyToken || 'labaku_verify_2026',
+            telegramBotUsername: d.telegramBotUsername || 'ronggowarsito_bot',
+            whatsappVerifyToken: d.whatsappVerifyToken || 'rwpu_verify_2026',
           });
         }
       })
@@ -61,9 +61,9 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
       });
   }, []);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://labaku.vercel.app';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rwpu.vercel.app';
   const waWebhookUrl = `${origin}/api/webhook-whatsapp`;
-  const linkCommand = `/link ${business.linkCode || 'LBK-DEMO'}`;
+  const linkCommand = `/link ${business.linkCode || 'RWPU-DEMO'}`;
   const telegramUrl = `https://t.me/${health.telegramBotUsername}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
     telegramUrl

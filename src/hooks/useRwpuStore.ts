@@ -78,12 +78,12 @@ async function compressImageToBase64(file: File): Promise<{ base64: string; mime
   });
 }
 
-export function useLabakuStore(onNotify: (msg: string) => void) {
+export function useRwpuStore(onNotify: (msg: string) => void) {
   const [session, setSession] = useState<Session | null>(null);
   const [business, setBusiness] = useState<BusinessProfile>({
     ...BUSINESS_PROFILE,
     id: DEMO_BUSINESS_UUID,
-    linkCode: 'LBK-DEMO',
+    linkCode: 'RWPU-DEMO',
     isDemo: true,
   });
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
@@ -139,7 +139,7 @@ export function useLabakuStore(onNotify: (msg: string) => void) {
         employees: Number(bizRow.employees ?? 2),
         whatsappNumber: String(bizRow.whatsapp_number ?? ''),
         plan: String(bizRow.plan ?? 'Paket Juragan (Rp29.000/bln)'),
-        linkCode: String(bizRow.link_code ?? 'LBK-DEMO'),
+        linkCode: String(bizRow.link_code ?? 'RWPU-DEMO'),
         isDemo: Boolean(bizRow.is_demo),
       });
 
@@ -260,7 +260,7 @@ export function useLabakuStore(onNotify: (msg: string) => void) {
     const bizId = business.id;
 
     const channel = supabase
-      .channel(`labaku-live-${bizId}`)
+      .channel(`rwpu-live-${bizId}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'transactions', filter: `business_id=eq.${bizId}` },
@@ -797,7 +797,7 @@ export function useLabakuStore(onNotify: (msg: string) => void) {
     if (!supabase) throw new Error('Supabase belum terkonfigurasi');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    onNotify('Berhasil masuk ke akun LabaKu.');
+    onNotify('Berhasil masuk ke akun RWPU.');
   };
 
   const signUpWithBusiness = async (params: {

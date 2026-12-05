@@ -345,7 +345,7 @@ export function computeKurReadiness(transactions: Transaction[]): KurReadiness {
   if (uniqueDays >= 7) score += 25;
   if (kpis.netProfit > 0 && kpis.marginPct >= 15) score += 25;
   if (kpis.personalLeakage === 0) score += 15;
-  else score += 5; // partially penalized, because LabaKu separates it cleanly
+  else score += 5; // partially penalized, because RWPU separates it cleanly
   if (transactions.length >= 15) score += 15;
 
   const clamped = Math.min(100, score);

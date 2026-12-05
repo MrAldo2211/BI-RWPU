@@ -139,7 +139,7 @@ export const PricingPitchPage: React.FC = () => {
               Kalkulator ROI UMKM: Mengapa Rp29.000/Bulan Sangat Layak Dibayar?
             </h2>
             <p className="text-xs text-slate-500">
-              Alat bantu visual saat sesi tanya-jawab pitching untuk membuktikan nilai ekonomi LabaKu
+              Alat bantu visual saat sesi tanya-jawab pitching untuk membuktikan nilai ekonomi RWPU
             </p>
           </div>
         </div>

@@ -28,7 +28,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   businessName,
 }) => {
   const telegramBotUsername =
-    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) || 'Labaku_bot';
+    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) || 'ronggowarsito_bot';
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -41,9 +41,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-lg font-extrabold tracking-tight text-white">LabaKu</span>
+                <span className="text-base sm:text-lg font-extrabold tracking-tight text-white">Ronggo Warsito Pranoto Utomo</span>
                 <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                  LIVE SAAS
+                  RWPU • LIVE SAAS
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">Mini BI &amp; Asisten Keuangan UMKM</p>
@@ -102,7 +102,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed">
-              LabaKu adalah asisten keuangan &amp; <em>Business Intelligence</em> mikro untuk 65+ juta
+              Ronggo Warsito Pranoto Utomo (RWPU) adalah asisten keuangan &amp; <em>Business Intelligence</em> mikro untuk 65+ juta
               UMKM Indonesia. Cukup ketik transaksi atau foto struk belanja lewat Telegram, WhatsApp,
               atau Web — otomatis jadi pembukuan HPP, deteksi kebocoran kas, dan laporan siap KUR.
             </p>
@@ -161,10 +161,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-10">
             <h2 className="text-2xl font-extrabold text-white">
-              Kenapa LabaKu Dibutuhkan Mayoritas UMKM Indonesia?
+              Kenapa Ronggo Warsito Pranoto Utomo (RWPU) Dibutuhkan UMKM Indonesia?
             </h2>
             <p className="mt-1.5 text-sm text-slate-400">
-              Kompetitor berhenti di "mencatat transaksi"; LabaKu membantu UMKM mengerti dan menaikkan keuntungan.
+              Kompetitor berhenti di "mencatat transaksi"; RWPU membantu UMKM mengerti dan menaikkan keuntungan.
             </p>
           </div>
 
@@ -236,7 +236,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       <footer className="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        LabaKu SaaS • Proyek Akhir Business Intelligence (Data-Driven Business Innovation &amp; Decision Making)
+        Ronggo Warsito Pranoto Utomo (RWPU) SaaS • Proyek Akhir Business Intelligence (Data-Driven Business Innovation &amp; Decision Making)
       </footer>
     </div>
   );

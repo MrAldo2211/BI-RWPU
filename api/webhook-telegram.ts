@@ -111,7 +111,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendTelegramReply(
         token,
         chatId,
-        `Halo <b>${displayName}</b>! 👋 Selamat datang di <b>LabaKu Assistant</b>.\n\n` +
+        `Halo <b>${displayName}</b>! 👋 Selamat datang di <b>Ronggo Warsito Pranoto Utomo (RWPU)</b>.\n\n` +
           `Saat ini chat Anda terhubung ke usaha: <b>${ctx.business_name}</b> (Kode: <code>${ctx.link_code}</code>)\n\n` +
           `<b>Cara pakai (langsung ketik atau kirim foto struk):</b>\n` +
           `• <code>Jual 10 es kopi susu 180rb</code>\n` +
@@ -132,7 +132,7 @@ export async function POST(request: Request): Promise<Response> {
         await sendTelegramReply(
           token,
           chatId,
-          'Format salah. Ketik: <code>/link LBK-DEMO</code> (ganti dengan kode usaha di aplikasi web LabaKu).'
+          'Format salah. Ketik: <code>/link RWPU-DEMO</code> (ganti dengan kode usaha di aplikasi web Ronggo Warsito Pranoto Utomo).'
         );
         return Response.json({ ok: true });
       }

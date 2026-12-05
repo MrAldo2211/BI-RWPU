@@ -29,5 +29,5 @@ export async function callSupabaseRpc<T>(
 }
 
 export function getWebhookSecret(): string {
-  return process.env.LABAKU_WEBHOOK_SECRET || '';
+  return process.env.RWPU_WEBHOOK_SECRET || process.env.LABAKU_WEBHOOK_SECRET || '';
 }

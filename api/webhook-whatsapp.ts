@@ -93,7 +93,7 @@ export async function GET(request: Request): Promise<Response> {
   const token = url.searchParams.get('hub.verify_token');
   const challenge = url.searchParams.get('hub.challenge');
 
-  const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN || 'labaku_verify_2026';
+  const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN || 'rwpu_verify_2026';
 
   if (mode === 'subscribe' && challenge) {
     if (token === expectedToken) {
@@ -135,7 +135,7 @@ export async function POST(request: Request): Promise<Response> {
       if (!code) {
         await sendWhatsAppReply(
           fromPhone,
-          'Format salah. Ketik: /link LBK-DEMO (ganti dengan kode usaha di aplikasi web LabaKu).'
+          'Format salah. Ketik: /link RWPU-DEMO (ganti dengan kode usaha di aplikasi web Ronggo Warsito Pranoto Utomo).'
         );
         return Response.json({ ok: true });
       }
@@ -153,7 +153,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendWhatsAppReply(
         fromPhone,
         linked.ok
-          ? `Berhasil terhubung ke ${linked.business_name}! Semua transaksi & foto struk dari WhatsApp ini otomatis masuk ke dashboard LabaKu.`
+          ? `Berhasil terhubung ke ${linked.business_name}! Semua transaksi & foto struk dari WhatsApp ini otomatis masuk ke dashboard Ronggo Warsito Pranoto Utomo (RWPU).`
           : `Gagal: ${linked.error || 'Kode usaha tidak ditemukan.'}`
       );
       return Response.json({ ok: true });
@@ -202,7 +202,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!text && !imageBase64) {
       await sendWhatsAppReply(
         fromPhone,
-        'Halo! Kirim catatan transaksi (contoh: "Jual 10 kopi susu 180rb") atau foto struk belanja ke nomor LabaKu ini.'
+        'Halo! Kirim catatan transaksi (contoh: "Jual 10 kopi susu 180rb") atau foto struk belanja ke bot Ronggo Warsito Pranoto Utomo (RWPU) ini.'
       );
       return Response.json({ ok: true });
     }

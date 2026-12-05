@@ -254,7 +254,7 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
   {
     id: 'msg-1',
     sender: 'bot',
-    text: 'Halo Ibu Rina! Saya LabaKu Assistant. Ketik transaksi harian Anda seperti biasa (contoh: "Jual 10 kopi susu 180rb" atau kirim foto struk belanja).',
+    text: 'Halo Ibu Rina! Saya Ronggo Warsito Pranoto Utomo (RWPU) Assistant. Ketik transaksi harian Anda seperti biasa (contoh: "Jual 10 kopi susu 180rb" atau kirim foto struk belanja).',
     timestamp: '08:30',
   },
   {

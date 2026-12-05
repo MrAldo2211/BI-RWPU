@@ -102,12 +102,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-lg font-extrabold tracking-tight text-white">LabaKu</span>
+                <span className="text-base font-extrabold tracking-tight text-white leading-tight">Ronggo Warsito</span>
                 <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                   LIVE
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Mini BI untuk UMKM</p>
+              <p className="text-[11px] text-slate-400">Pranoto Utomo (RWPU)</p>
             </div>
           </div>
           <button

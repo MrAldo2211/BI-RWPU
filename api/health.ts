@@ -15,8 +15,8 @@ export async function GET(): Promise<Response> {
     gemini,
     telegram,
     whatsapp,
-    telegramBotUsername: process.env.VITE_TELEGRAM_BOT_USERNAME || 'Labaku_bot',
-    whatsappVerifyToken: process.env.WHATSAPP_VERIFY_TOKEN || 'labaku_verify_2026',
+    telegramBotUsername: process.env.VITE_TELEGRAM_BOT_USERNAME || 'ronggowarsito_bot',
+    whatsappVerifyToken: process.env.WHATSAPP_VERIFY_TOKEN || 'rwpu_verify_2026',
     timestamp: new Date().toISOString(),
   });
 }
