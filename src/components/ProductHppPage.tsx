@@ -44,16 +44,16 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newCat, setNewCat] = useState<Product['category']>('Komponen PC');
-  const [newPrice, setNewPrice] = useState('1150000');
-  const [newHpp, setNewHpp] = useState('920000');
+  const [newPrice, setNewPrice] = useState('3300000');
+  const [newHpp, setNewHpp] = useState('2800000');
 
   const selectedPerf = useMemo(
     () => productPerformance.find((p) => p.product.id === selectedId) ?? productPerformance[0],
     [productPerformance, selectedId]
   );
 
-  const [simPrice, setSimPrice] = useState<number>(selectedPerf?.product.sellingPrice ?? 1150000);
-  const [simHpp, setSimHpp] = useState<number>(selectedPerf?.product.hpp ?? 890000);
+  const [simPrice, setSimPrice] = useState<number>(selectedPerf?.product.sellingPrice ?? 3300000);
+  const [simHpp, setSimHpp] = useState<number>(selectedPerf?.product.hpp ?? 2800000);
 
   useEffect(() => {
     if (selectedPerf) {

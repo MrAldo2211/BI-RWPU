@@ -19,7 +19,7 @@ const PILLARS = [
   {
     num: '01',
     title: 'Catat Semudah Chat Telegram',
-    desc: 'Ketik santai dari ponsel (misal "laku SSD NVMe 1TB 1,15jt") — AI otomatis memisahkan penjualan, kulakan part PC, dan kas pribadi.',
+    desc: 'Ketik santai dari ponsel (misal "laku SSD NVMe 1TB 3,3jt") — AI otomatis memisahkan penjualan, kulakan part PC, dan kas pribadi.',
   },
   {
     num: '02',

@@ -220,7 +220,7 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
             <p className="font-semibold text-[#1C1917]">Contoh pesan untuk diuji di Telegram:</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
-                'Laku 1 SSD NVMe 1TB 1,15jt bro, terus beli bubble wrap 35 rebu',
+                'Laku 1 SSD NVMe 1TB 3,3jt bro, terus beli bubble wrap 35 rebu',
                 'Laku jasa rakit PC + cable management 350rb',
                 'Nilep duit kas 150rb buat bensin motor',
                 'Kirim foto nota pembelian part PC asli (CPU/VGA/RAM/SSD)',

@@ -271,7 +271,7 @@ function fallbackDeterministicParse(
       intent: text.includes('?') ? 'question' : 'chat',
       transactions: [],
       botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku SSD NVMe 1TB 3,3jt" atau "beli bubble wrap 35rb".',
       parsedSummary: '',
     };
   }
@@ -308,7 +308,7 @@ function fallbackDeterministicParse(
       intent: text.includes('?') ? 'question' : 'chat',
       transactions: [],
       botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku SSD NVMe 1TB 3,3jt" atau "beli bubble wrap 35rb".',
       parsedSummary: '',
     };
   }
@@ -399,18 +399,18 @@ ${stockListText || '(belum ada daftar stok)'}
 Pengetahuan fitur RWPU (untuk menjawab pertanyaan user dengan akurat):
 - RWPU mendukung pemisahan pembukuan per toko/usaha. Untuk memakai pembukuan usaha sendiri, pemilik toko cukup daftar akun di https://rwpu-bi.vercel.app lalu ketik perintah /link KODE_USAHA di bot Telegram ini.
 - Perintah cepat bot Telegram: /ringkasan (cek omzet, pengeluaran, laba hari ini & 14 hari), /link KODE (hubungkan chat ke akun toko Anda).
-- User dapat mengetik dengan bahasa Indonesia sangat santai/gaul (misal: "laku SSD NVMe 1TB 1,15jt bro", "kulakan RAM 16GB 2pcs 1,04jt", "beli bubble wrap 35 rebu", "nilep duit kas 150rb buat bensin motor", "dapet transferan rakit pc 11,5jt") atau mengirim foto nota asli pembelian part PC/laptop.
+- User dapat mengetik dengan bahasa Indonesia sangat santai/gaul (misal: "laku SSD NVMe 1TB 3,3jt bro", "kulakan RAM DDR4 16GB 2pcs 3,6jt", "beli bubble wrap 35 rebu", "nilep duit kas 150rb buat bensin motor", "dapet transferan rakit pc 11,5jt") atau mengirim foto nota asli pembelian part PC/laptop.
 
 ATURAN SANGAT KETAT:
 1. Tentukan "intent": "transaction" | "question" | "chat".
 2. HANYA gunakan intent="transaction" jika pesan benar-benar melaporkan transaksi jual/beli/bayar/pengambilan kas yang SUDAH terjadi DAN menyertakan nominal rupiah (atau ada foto nota/struk belanja asli).
-3. JIKA pesan adalah sapaan, obrolan santai, pertanyaan (termasuk yang menyebut angka seperti "50k dari mana??" atau "kalau jual RTX 4060 5jt kemurahan ga?"), atau keluhan:
+3. JIKA pesan adalah sapaan, obrolan santai, pertanyaan (termasuk yang menyebut angka seperti "50k dari mana??" atau "kalau jual RTX 5060 8jt kemurahan ga?"), atau keluhan:
    - Wajib set intent="question" atau "chat", transactions=[], dan parsedSummary="".
    - Jawablah dengan ramah, santai, dan jelas di "botReply".
 4. JIKA pesan menyebut transaksi teks TANPA nominal rupiah sama sekali dan TIDAK ada foto nota (misal "barusan laku 2 SSD NVMe 1TB" atau "tadi beli thermal paste"):
    - DILARANG KERAS mengira-ngira atau mengalikan harga katalog!
    - Wajib set intent="chat", transactions=[], dan parsedSummary="".
-   - Di "botReply", beri tahu dengan ramah bahwa transaksi belum dicatat karena nominal rupiahnya belum disebut, sertakan contoh singkat cara ketik santai dengan nominal (misal: "laku SSD NVMe 1TB 1,15jt").
+   - Di "botReply", beri tahu dengan ramah bahwa transaksi belum dicatat karena nominal rupiahnya belum disebut, sertakan contoh singkat cara ketik santai dengan nominal (misal: "laku SSD NVMe 1TB 3,3jt").
 5. Jika intent="transaction" (dari teks bernominal atau foto nota):
    - Ekstrak semua transaksi menjadi array JSON "transactions" (satu kalimat santai bisa dipecah menjadi beberapa transaksi).
    - Kategori yang diizinkan HANYA: "Penjualan", "Kulakan Komponen", "Operasional", "Gaji Teknisi", "Packaging & Kirim", "Pribadi (Tercampur)".
@@ -514,7 +514,7 @@ ATURAN SANGAT KETAT:
         transactions: [],
         botReply:
           parsed.botReply ||
-          'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Contoh catat santai: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
+          'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Contoh catat santai: "laku SSD NVMe 1TB 3,3jt" atau "beli bubble wrap 35rb".',
         parsedSummary: '',
       };
     }

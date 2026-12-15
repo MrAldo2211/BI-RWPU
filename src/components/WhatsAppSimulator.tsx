@@ -56,7 +56,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
 
   const handleVoiceDemo = () => {
     if (isAiProcessing) return;
-    const sampleVoice = 'Jual 1 SSD NVMe 1TB 1,15jt dan beli bubble wrap 35rb';
+    const sampleVoice = 'Jual 1 SSD NVMe 1TB 3,3jt dan beli bubble wrap 35rb';
     onSendMessage(sampleVoice, 'voice');
   };
 
@@ -203,7 +203,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isAiProcessing}
-              placeholder='Ketik santai: "Laku SSD 1TB 1,15jt..."'
+              placeholder='Ketik santai: "Laku SSD 1TB 3,3jt..."'
               className="flex-1 rounded-full bg-white border border-[#D6CFC2] px-4 py-2 text-xs text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:ring-2 focus:ring-[#1B4332] disabled:opacity-60"
             />
             <button
@@ -335,7 +335,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               disabled={isAiProcessing}
               onClick={() =>
                 onSendMessage(
-                  'Tadi laku 1 SSD NVMe 1TB 1,15jt sama jasa rakit PC 350rb, terus beli bubble wrap 35rb sama ambil buat bensin pribadi 50rb'
+                  'Tadi laku 1 SSD NVMe 1TB 3,3jt sama jasa rakit PC 350rb, terus beli bubble wrap 35rb sama ambil buat bensin pribadi 50rb'
                 )
               }
               className="sm:col-span-2 flex items-center justify-between rounded-lg border border-[#C5DDD0] bg-[#EDF5F0]/70 px-3.5 py-2.5 text-left hover:bg-[#EDF5F0] transition disabled:opacity-50"
@@ -345,7 +345,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
                   Uji Kalimat Gabungan Kompleks (Pecah Multi-Transaksi Sekaligus)
                 </p>
                 <p className="text-[11px] text-[#44403C] truncate">
-                  &quot;Tadi laku 1 SSD NVMe 1TB 1,15jt sama jasa rakit PC 350rb, terus beli bubble wrap 35rb sama ambil buat bensin pribadi 50rb&quot;
+                  &quot;Tadi laku 1 SSD NVMe 1TB 3,3jt sama jasa rakit PC 350rb, terus beli bubble wrap 35rb sama ambil buat bensin pribadi 50rb&quot;
                 </p>
               </div>
               <span className="shrink-0 text-[11px] font-semibold text-[#1B4332]">Kirim →</span>

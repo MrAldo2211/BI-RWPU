@@ -8,10 +8,11 @@ interface ParseResult {
 }
 
 const PRODUCT_KEYWORDS: { productId: string; keywords: string[] }[] = [
-  { productId: 'prod-rtx-4060', keywords: ['rtx', '4060', 'vga', 'gpu'] },
+  { productId: 'prod-rtx-5060', keywords: ['rtx', '5060', '4060', 'vga', 'gpu'] },
   { productId: 'prod-ryzen-5600', keywords: ['ryzen', '5600', 'processor', 'cpu'] },
   { productId: 'prod-ssd-1tb', keywords: ['ssd', 'nvme'] },
-  { productId: 'prod-ram-16gb', keywords: ['ram', 'ddr4', 'ddr5'] },
+  { productId: 'prod-ram-ddr5-32gb', keywords: ['ddr5'] },
+  { productId: 'prod-ram-16gb', keywords: ['ddr4', 'ram'] },
   { productId: 'prod-psu-650', keywords: ['psu', 'power supply'] },
   { productId: 'prod-laptop-i5', keywords: ['laptop', 'notebook'] },
   { productId: 'prod-paste-service', keywords: ['thermal', 'paste', 'repaste'] },
@@ -174,7 +175,7 @@ export function parseWhatsAppMessage(
     return {
       transaction: null,
       botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai beserta nominalnya, contoh: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai beserta nominalnya, contoh: "laku SSD NVMe 1TB 3,3jt" atau "beli bubble wrap 35rb".',
       parsedSummary: '',
     };
   }

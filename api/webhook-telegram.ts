@@ -114,8 +114,8 @@ export async function POST(request: Request): Promise<Response> {
         `Halo <b>${displayName}</b>! 👋 Selamat datang di <b>Ronggo Warsito Pranoto Utomo (RWPU)</b>.\n\n` +
           `Saat ini chat Anda terhubung ke toko: <b>${ctx.business_name}</b> (Kode: <code>${ctx.link_code}</code>)\n\n` +
           `<b>Cara pakai (langsung ketik atau kirim foto nota asli):</b>\n` +
-          `• <code>Jual SSD NVMe 1TB 1,15jt</code>\n` +
-          `• <code>Kulakan RAM 16GB 2pcs 1,04jt &amp; bayar wifi 250rb</code>\n` +
+          `• <code>Jual SSD NVMe 1TB 3,3jt</code>\n` +
+          `• <code>Kulakan RAM DDR4 16GB 2pcs 3,6jt &amp; bayar wifi 250rb</code>\n` +
           `• <code>Ambil kas buat bensin pribadi 50rb</code>\n` +
           `• Kirim <b>foto nota pembelian komponen PC/laptop asli</b> untuk OCR otomatis\n\n` +
           `<b>Perintah cepat:</b>\n` +
@@ -212,7 +212,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendTelegramReply(
         token,
         chatId,
-        'Silakan kirim pesan transaksi (contoh: <code>Jual SSD NVMe 1TB 1,15jt</code>) atau kirim foto nota pembelian komponen PC/laptop.'
+        'Silakan kirim pesan transaksi (contoh: <code>Jual SSD NVMe 1TB 3,3jt</code>) atau kirim foto nota pembelian komponen PC/laptop.'
       );
       return Response.json({ ok: true });
     }
