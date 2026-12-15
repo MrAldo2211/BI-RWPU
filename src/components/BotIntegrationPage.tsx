@@ -2,11 +2,9 @@ import React, { useEffect, useState } from 'react';
 import {
   Bot,
   CheckCircle2,
-  Clock,
   Copy,
   ExternalLink,
   MessageCircle,
-  Radio,
   ShieldCheck,
 } from 'lucide-react';
 import { BusinessProfile } from '../types';
@@ -76,51 +74,52 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Live System Status Bar */}
+      {/* Quiet Status Bar */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           {
             name: 'Supabase Cloud & Realtime',
             active: health.supabase && realtimeConnected,
             detail: realtimeConnected ? 'WebSocket terhubung langsung' : 'Database cloud aktif',
+            label: health.supabase && realtimeConnected ? 'Tersambung' : 'Siap',
           },
           {
-            name: 'Gemini Vision AI (OCR & NLP)',
+            name: 'Mesin OCR & Ekstraksi Teks',
             active: health.gemini,
-            detail: health.gemini ? 'Gemini 3.5 Flash Lite aktif' : 'Mode parser cadangan',
+            detail: health.gemini ? 'Gemini Vision aktif' : 'Mode parser cadangan',
+            label: health.gemini ? 'Aktif' : 'Cadangan',
           },
           {
-            name: 'Telegram Live Bot',
+            name: 'Bot Telegram',
             active: health.telegram,
             detail: `@${health.telegramBotUsername} siap terima chat`,
+            label: health.telegram ? 'Aktif' : 'Nonaktif',
           },
           {
             name: 'Meta WhatsApp Cloud API',
             active: health.whatsapp,
             detail: health.whatsapp
               ? 'Terhubung penuh'
-              : 'Endpoint webhook siap • tinggal isi token WA',
+              : 'Endpoint webhook siap · menunggu token',
+            label: health.whatsapp ? 'Aktif' : 'Menunggu Token',
           },
         ].map((svc) => (
           <div
             key={svc.name}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex items-start justify-between gap-3"
+            className="rounded-xl border border-[#E6E0D4] bg-white p-4 flex items-start justify-between gap-3"
           >
             <div>
-              <p className="text-xs font-bold text-slate-900">{svc.name}</p>
-              <p className="mt-1 text-[11px] text-slate-500">{svc.detail}</p>
+              <p className="text-xs font-bold text-[#1C1917]">{svc.name}</p>
+              <p className="mt-1 text-[11px] text-[#78716C]">{svc.detail}</p>
             </div>
-            {svc.active ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700 shrink-0">
-                <Radio className="h-3 w-3 animate-pulse" />
-                LIVE
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800 shrink-0">
-                <Clock className="h-3 w-3" />
-                SIAP
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#57534E] shrink-0">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  svc.active ? 'bg-[#1B4332]' : 'bg-[#B45309]'
+                }`}
+              />
+              {svc.label}
+            </span>
           </div>
         ))}
       </div>
@@ -128,57 +127,57 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
       {/* Main 2-Column Channels */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Telegram Live Bot Card */}
-        <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-xs space-y-5">
+        <div className="rounded-xl border border-[#E6E0D4] bg-white p-6 space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500 text-white shadow-sm">
-                <Bot className="h-6 w-6" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1B4332] text-[#FAF8F4]">
+                <Bot className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">
-                  Telegram Bot Live (@{health.telegramBotUsername})
+                <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+                  Bot Telegram (@{health.telegramBotUsername})
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Aktif sekarang! Siap didemokan langsung dari HP di depan dosen &amp; kelas.
+                <p className="text-xs text-[#78716C]">
+                  Aktif dan siap didemokan langsung dari ponsel ke dashboard web.
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+            <span className="rounded-md bg-[#EDF5F0] border border-[#C5DDD0] px-2.5 py-1 text-[11px] font-semibold text-[#1B4332]">
               Aktif
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-5 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div className="flex flex-col sm:flex-row items-center gap-5 rounded-xl bg-[#FAF8F4] border border-[#E6E0D4] p-4">
             <img
               src={qrUrl}
               alt={`QR Code Telegram @${health.telegramBotUsername}`}
-              className="h-36 w-36 rounded-xl border border-slate-200 bg-white p-1.5 shrink-0"
+              className="h-36 w-36 rounded-lg border border-[#E6E0D4] bg-white p-1.5 shrink-0"
             />
             <div className="space-y-3 text-xs">
-              <p className="font-bold text-slate-900">
+              <p className="font-semibold text-[#1C1917]">
                 Scan QR di samping atau buka bot di Telegram:
               </p>
               <a
                 href={telegramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 font-bold text-white hover:bg-sky-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B4332] px-4 py-2 font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
               >
                 Buka @{health.telegramBotUsername}
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
               <div>
-                <p className="text-[11px] text-slate-500 mb-1">
-                  Kode untuk menghubungkan chat ke usaha <strong>{business.name}</strong>:
+                <p className="text-[11px] text-[#78716C] mb-1.5">
+                  Perintah untuk menghubungkan chat ke <strong>{business.name}</strong>:
                 </p>
                 <div className="flex items-center gap-2">
-                  <code className="rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs font-bold text-emerald-400">
+                  <code className="font-mono-code rounded-md bg-[#1C1917] px-3 py-1.5 text-xs font-medium text-[#FAF8F4]">
                     {linkCommand}
                   </code>
                   <button
                     type="button"
                     onClick={() => copyText(linkCommand, 'Perintah /link')}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#D6CFC2] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#44403C] hover:bg-[#F3EFE7]"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     Salin
@@ -189,19 +188,19 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
           </div>
 
           <div className="space-y-2 text-xs">
-            <p className="font-bold text-slate-800">Contoh pesan yang bisa dicoba di HP:</p>
+            <p className="font-semibold text-[#1C1917]">Contoh pesan untuk diuji di Telegram:</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 'Jual 8 kopi susu 144rb dan beli gas 22rb',
                 'Ambil kas buat bensin pribadi 35rb',
-                'Kirim foto struk belanja Indomaret/warung asli',
+                'Kirim foto struk belanja pasar/minimarket',
                 '/ringkasan',
               ].map((sample) => (
                 <div
                   key={sample}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-medium text-slate-700"
+                  className="rounded-lg border border-[#E6E0D4] bg-[#FAF8F4] px-3 py-2 text-[11px] text-[#44403C]"
                 >
-                  • {sample}
+                  · {sample}
                 </div>
               ))}
             </div>
@@ -209,45 +208,45 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
         </div>
 
         {/* Meta WhatsApp Cloud API Card */}
-        <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-xs space-y-5">
+        <div className="rounded-xl border border-[#E6E0D4] bg-white p-6 space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-                <MessageCircle className="h-6 w-6" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1C1917] text-[#FAF8F4]">
+                <MessageCircle className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">
-                  Meta WhatsApp Cloud API (Resmi)
+                <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+                  Meta WhatsApp Cloud API
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Endpoint webhook sudah terpasang di backend — siap disambungkan begitu token tersedia.
+                <p className="text-xs text-[#78716C]">
+                  Endpoint webhook siap pakai — tinggal mengisi kredensial Meta dari anggota tim.
                 </p>
               </div>
             </div>
             <span
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold ${
                 health.whatsapp
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-amber-100 text-amber-800'
+                  ? 'bg-[#EDF5F0] border-[#C5DDD0] text-[#1B4332]'
+                  : 'bg-[#FEF7EC] border-[#F3D8A8] text-[#B45309]'
               }`}
             >
               {health.whatsapp ? 'Aktif' : 'Menunggu Token'}
             </span>
           </div>
 
-          <div className="space-y-3 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs">
+          <div className="space-y-3 rounded-xl bg-[#FAF8F4] border border-[#E6E0D4] p-4 text-xs">
             <div>
-              <p className="text-[11px] font-semibold text-slate-500 mb-1">
+              <p className="text-[11px] font-semibold text-[#78716C] mb-1">
                 Callback URL Webhook (untuk Meta App Dashboard):
               </p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 truncate rounded-lg bg-white border border-slate-200 px-3 py-1.5 font-mono text-[11px] text-slate-800">
+                <code className="font-mono-code flex-1 truncate rounded-md bg-white border border-[#E6E0D4] px-3 py-1.5 text-[11px] text-[#1C1917]">
                   {waWebhookUrl}
                 </code>
                 <button
                   type="button"
                   onClick={() => copyText(waWebhookUrl, 'Webhook URL WhatsApp')}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#D6CFC2] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#44403C] hover:bg-[#F3EFE7]"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Salin
@@ -256,15 +255,15 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold text-slate-500 mb-1">Verify Token:</p>
+              <p className="text-[11px] font-semibold text-[#78716C] mb-1">Verify Token:</p>
               <div className="flex items-center gap-2">
-                <code className="rounded-lg bg-white border border-slate-200 px-3 py-1.5 font-mono text-[11px] text-slate-800">
+                <code className="font-mono-code rounded-md bg-white border border-[#E6E0D4] px-3 py-1.5 text-[11px] text-[#1C1917]">
                   {health.whatsappVerifyToken}
                 </code>
                 <button
                   type="button"
                   onClick={() => copyText(health.whatsappVerifyToken, 'Verify Token')}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#D6CFC2] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#44403C] hover:bg-[#F3EFE7]"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Salin
@@ -274,32 +273,32 @@ export const BotIntegrationPage: React.FC<BotIntegrationPageProps> = ({
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <p className="font-bold text-slate-900 flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              3 Langkah Aktivasi Nanti (Setelah Dapat Key dari Teman Kelompok):
+            <p className="font-bold text-[#1C1917] flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-[#1B4332]" />
+              3 Langkah Aktivasi Setelah Token WhatsApp Tersedia:
             </p>
-            <ol className="space-y-2 text-slate-600 list-decimal list-inside">
+            <ol className="space-y-2 text-[#57534E] list-decimal list-inside">
               <li>
-                Masukkan <code className="bg-slate-100 px-1 rounded">WHATSAPP_ACCESS_TOKEN</code> &amp;{' '}
-                <code className="bg-slate-100 px-1 rounded">WHATSAPP_PHONE_NUMBER_ID</code> ke
-                Vercel Environment Variables lalu Redeploy.
+                Tambahkan <code className="font-mono-code bg-[#F3EFE7] px-1 rounded">WHATSAPP_ACCESS_TOKEN</code> &amp;{' '}
+                <code className="font-mono-code bg-[#F3EFE7] px-1 rounded">WHATSAPP_PHONE_NUMBER_ID</code> ke
+                Vercel Environment Variables lalu redeploy.
               </li>
               <li>
-                Di Meta Developers → <strong>WhatsApp → Configuration</strong>, tempel Callback URL
-                &amp; Verify Token di atas, klik <strong>Verify and Save</strong>.
+                Di Meta Developers → <strong>WhatsApp → Configuration</strong>, isi Callback URL
+                &amp; Verify Token di atas lalu klik <strong>Verify and Save</strong>.
               </li>
               <li>
-                Di bagian <strong>Webhook fields</strong>, klik <strong>Subscribe</strong> pada
-                event <code className="bg-slate-100 px-1 rounded">messages</code>. Selesai!
+                Pada bagian <strong>Webhook fields</strong>, klik <strong>Subscribe</strong> untuk
+                event <code className="font-mono-code bg-[#F3EFE7] px-1 rounded">messages</code>.
               </li>
             </ol>
           </div>
 
-          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-[11px] text-emerald-900 flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+          <div className="rounded-lg bg-[#EDF5F0] border border-[#C5DDD0] px-3.5 py-2.5 text-[11px] text-[#1B4332] flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>
-              Sementara menunggu token WA, gunakan tab <strong>Simulasi &amp; Scan Struk AI</strong> atau{' '}
-              <strong>Telegram Bot</strong> — keduanya memakai mesin Gemini AI &amp; database yang sama persis.
+              Sementara menunggu token WhatsApp, Anda dapat mendemokan tab{' '}
+              <strong>Catat Chat &amp; Struk</strong> atau <strong>Bot Telegram</strong> — keduanya memakai database yang sama.
             </span>
           </div>
         </div>

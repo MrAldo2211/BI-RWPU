@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calculator, Check, Sparkles } from 'lucide-react';
+import { Calculator, Check } from 'lucide-react';
 import { formatRupiah } from '../utils/format';
 
 const SAAS_TIERS = [
@@ -7,13 +7,13 @@ const SAAS_TIERS = [
     name: 'Paket Rintis',
     price: 'Rp0',
     period: '/bulan',
-    target: 'UMKM baru mulai catat keuangan',
+    target: 'UMKM baru mulai merapikan pembukuan',
     highlight: false,
     features: [
-      'Catat transaksi via WhatsApp (maks. 50 chat/bln)',
+      'Catat transaksi via chat (maks. 50 pesan/bln)',
       'Rekap omzet & pengeluaran harian otomatis',
       'Pemisahan catatan kas pribadi vs usaha',
-      'Ringkasan mingguan via WhatsApp',
+      'Ringkasan mingguan otomatis',
     ],
   },
   {
@@ -23,7 +23,7 @@ const SAAS_TIERS = [
     target: 'UMKM mikro-kecil aktif (Paling Populer)',
     highlight: true,
     features: [
-      'Transaksi WhatsApp teks & suara tanpa batas',
+      'Transaksi chat teks & suara tanpa batas',
       'Scan foto struk belanja bahan baku (OCR)',
       'Kalkulator HPP & peringatan margin menipis',
       'Prediksi stok kritis & rekomendasi BI harian',
@@ -40,8 +40,8 @@ const SAAS_TIERS = [
       'Semua fitur Paket Juragan',
       'Pantau hingga 3 cabang/kasir dalam 1 dashboard',
       'Perbandingan performa antar outlet & karyawan',
-      'Integrasi impor data GoFood / GrabFood / QRIS',
-      'Dukungan prioritas & template laporan akuntan',
+      'Integrasi rekap GoFood / GrabFood / QRIS',
+      'Dukungan prioritas & format laporan akuntan',
     ],
   },
 ];
@@ -62,35 +62,34 @@ export const PricingPitchPage: React.FC = () => {
         {SAAS_TIERS.map((tier) => (
           <div
             key={tier.name}
-            className={`rounded-2xl p-6 flex flex-col justify-between transition ${
+            className={`rounded-xl p-6 flex flex-col justify-between transition ${
               tier.highlight
-                ? 'border-2 border-emerald-500 bg-slate-900 text-white shadow-lg'
-                : 'border border-slate-200 bg-white text-slate-900 shadow-xs'
+                ? 'border border-[#1B4332] bg-[#1B4332] text-[#FAF8F4]'
+                : 'border border-[#E6E0D4] bg-white text-[#1C1917]'
             }`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-extrabold">{tier.name}</h3>
+                <h3 className="font-display text-lg font-semibold">{tier.name}</h3>
                 {tier.highlight && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    <Sparkles className="h-3 w-3" />
-                    Rekomendasi
+                  <span className="rounded-md bg-[#FAF8F4]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#FAF8F4]">
+                    Pilihan Utama
                   </span>
                 )}
               </div>
               <p
                 className={`mt-1 text-xs ${
-                  tier.highlight ? 'text-slate-300' : 'text-slate-500'
+                  tier.highlight ? 'text-[#FAF8F4]/75' : 'text-[#78716C]'
                 }`}
               >
                 {tier.target}
               </p>
 
-              <div className="mt-4 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold">{tier.price}</span>
+              <div className="mt-5 flex items-baseline gap-1 tabular-nums">
+                <span className="font-display text-3xl font-semibold">{tier.price}</span>
                 <span
                   className={`text-xs ${
-                    tier.highlight ? 'text-slate-300' : 'text-slate-500'
+                    tier.highlight ? 'text-[#FAF8F4]/75' : 'text-[#78716C]'
                   }`}
                 >
                   {tier.period}
@@ -102,10 +101,10 @@ export const PricingPitchPage: React.FC = () => {
                   <li key={feat} className="flex items-start gap-2">
                     <Check
                       className={`h-4 w-4 shrink-0 mt-0.5 ${
-                        tier.highlight ? 'text-emerald-400' : 'text-emerald-600'
+                        tier.highlight ? 'text-[#D97706]' : 'text-[#1B4332]'
                       }`}
                     />
-                    <span className={tier.highlight ? 'text-slate-200' : 'text-slate-700'}>
+                    <span className={tier.highlight ? 'text-[#FAF8F4]/90' : 'text-[#44403C]'}>
                       {feat}
                     </span>
                   </li>
@@ -113,12 +112,16 @@ export const PricingPitchPage: React.FC = () => {
               </ul>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-700/30">
+            <div
+              className={`mt-6 pt-4 border-t ${
+                tier.highlight ? 'border-[#FAF8F4]/15' : 'border-[#EDE8DE]'
+              }`}
+            >
               <div
-                className={`w-full rounded-xl py-2.5 text-center text-xs font-bold ${
+                className={`w-full rounded-lg py-2.5 text-center text-xs font-semibold ${
                   tier.highlight
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-slate-100 text-slate-700'
+                    ? 'bg-[#FAF8F4] text-[#1B4332]'
+                    : 'bg-[#F3EFE7] text-[#44403C]'
                 }`}
               >
                 {tier.highlight ? 'Aktif di Mode Demo Ini' : 'Tersedia untuk UMKM'}
@@ -129,27 +132,27 @@ export const PricingPitchPage: React.FC = () => {
       </div>
 
       {/* Interactive ROI Calculator */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2.5 mb-4">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+      <div className="rounded-xl border border-[#E6E0D4] bg-white p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EDF5F0] text-[#1B4332]">
             <Calculator className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Kalkulator ROI UMKM: Mengapa Rp29.000/Bulan Sangat Layak Dibayar?
+            <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+              Kalkulator ROI UMKM: Kelayakan Biaya Langganan Rp29.000/Bulan
             </h2>
-            <p className="text-xs text-slate-500">
-              Alat bantu visual saat sesi tanya-jawab pitching untuk membuktikan nilai ekonomi RWPU
+            <p className="text-xs text-[#78716C]">
+              Simulasi nilai ekonomi RWPU saat sesi tanya-jawab presentasi
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-center">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-center tabular-nums">
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1.5">
-                <span className="text-slate-700">Rata-Rata Omzet Bulanan UMKM</span>
-                <span className="font-extrabold text-slate-900">
+                <span className="text-[#44403C]">Rata-Rata Omzet Bulanan UMKM</span>
+                <span className="font-bold text-[#1C1917]">
                   {formatRupiah(monthlyOmzet)}
                 </span>
               </div>
@@ -160,16 +163,16 @@ export const PricingPitchPage: React.FC = () => {
                 step={1_000_000}
                 value={monthlyOmzet}
                 onChange={(e) => setMonthlyOmzet(Number(e.target.value))}
-                className="w-full accent-emerald-600"
+                className="w-full accent-[#1B4332]"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1.5">
-                <span className="text-slate-700">
-                  Estimasi Kebocoran Margin/Stok yang Dicegah
+                <span className="text-[#44403C]">
+                  Estimasi Kebocoran Margin / Stok yang Dicegah
                 </span>
-                <span className="font-extrabold text-emerald-700">{leakPct}% dari omzet</span>
+                <span className="font-bold text-[#1B4332]">{leakPct}% dari omzet</span>
               </div>
               <input
                 type="range"
@@ -178,31 +181,31 @@ export const PricingPitchPage: React.FC = () => {
                 step={0.5}
                 value={leakPct}
                 onChange={(e) => setLeakPct(Number(e.target.value))}
-                className="w-full accent-emerald-600"
+                className="w-full accent-[#1B4332]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl bg-emerald-50 p-5 border border-emerald-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl bg-[#FAF8F4] p-5 border border-[#E6E0D4]">
             <div>
-              <p className="text-[11px] font-semibold text-emerald-800">Potensi Diselamatkan</p>
-              <p className="mt-1 text-lg font-extrabold text-emerald-700">
+              <p className="text-[11px] font-medium text-[#78716C]">Potensi Diselamatkan</p>
+              <p className="font-display mt-1 text-lg font-semibold text-[#1B4332]">
                 {formatRupiah(estimatedSaved)}
               </p>
-              <p className="text-[11px] text-emerald-700/80">per bulan</p>
+              <p className="text-[11px] text-[#78716C]">per bulan</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-emerald-800">Biaya Paket Juragan</p>
-              <p className="mt-1 text-lg font-extrabold text-slate-900">Rp29.000</p>
-              <p className="text-[11px] text-slate-600">~Rp960/hari</p>
+              <p className="text-[11px] font-medium text-[#78716C]">Biaya Paket Juragan</p>
+              <p className="font-display mt-1 text-lg font-semibold text-[#1C1917]">Rp29.000</p>
+              <p className="text-[11px] text-[#78716C]">~Rp960/hari</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-emerald-800">Keuntungan Bersih ROI</p>
-              <p className="mt-1 text-lg font-extrabold text-emerald-700">
+              <p className="text-[11px] font-medium text-[#78716C]">Keuntungan Bersih ROI</p>
+              <p className="font-display mt-1 text-lg font-semibold text-[#1B4332]">
                 +{formatRupiah(netBenefit)}
               </p>
-              <p className="text-[11px] font-bold text-emerald-800">
-                Balik modal {roiMultiple}x lipat!
+              <p className="text-[11px] font-semibold text-[#9A3412]">
+                Balik modal {roiMultiple}x lipat
               </p>
             </div>
           </div>

@@ -23,9 +23,9 @@ interface ProductHppPageProps {
 }
 
 const STATUS_STYLE: Record<ProductPerformance['status'], string> = {
-  Sehat: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  'Margin Tipis': 'bg-amber-50 text-amber-800 border-amber-200',
-  'Perlu Evaluasi': 'bg-rose-50 text-rose-700 border-rose-200',
+  Sehat: 'bg-[#EDF5F0] text-[#1B4332] border-[#C5DDD0]',
+  'Margin Tipis': 'bg-[#FEF7EC] text-[#B45309] border-[#F3D8A8]',
+  'Perlu Evaluasi': 'bg-[#FDF4EE] text-[#9A3412] border-[#E7C6B3]',
 };
 
 export const ProductHppPage: React.FC<ProductHppPageProps> = ({
@@ -99,50 +99,60 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 tabular-nums">
+        <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Rata-Rata Margin Menu</span>
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+              Rata-Rata Margin Menu
+            </span>
+            <TrendingUp className="h-4 w-4 text-[#1B4332]" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{formatPercent(avgMargin)}</p>
-          <p className="mt-1 text-xs text-slate-500">Target ideal UMKM kuliner: minimal 38%</p>
+          <p className="font-display mt-2.5 text-2xl font-semibold text-[#1C1917]">
+            {formatPercent(avgMargin)}
+          </p>
+          <p className="mt-1 text-xs text-[#78716C]">Target sehat UMKM kuliner: minimal 38%</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Margin Persentase Tertinggi</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+              Margin Persentase Tertinggi
+            </span>
+            <CheckCircle2 className="h-4 w-4 text-[#1B4332]" />
           </div>
-          <p className="mt-2 text-lg font-extrabold text-slate-900 truncate">
+          <p className="font-display mt-2.5 text-lg font-semibold text-[#1C1917] truncate">
             {bestMarginProduct?.product.name ?? '-'}
           </p>
-          <p className="mt-1 text-xs text-emerald-700 font-semibold">
+          <p className="mt-1 text-xs text-[#1B4332] font-semibold">
             Margin {formatPercent(bestMarginProduct?.marginPct ?? 0)} ({formatRupiah(bestMarginProduct?.unitProfit ?? 0)}/porsi)
           </p>
         </div>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs">
+        <div className="rounded-xl border border-[#E7C6B3] bg-[#FDF4EE] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-800">Menu Perlu Evaluasi Harga/HPP</span>
-            <AlertCircle className="h-4 w-4 text-amber-600" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9A3412]">
+              Perlu Evaluasi Harga / HPP
+            </span>
+            <AlertCircle className="h-4 w-4 text-[#9A3412]" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-amber-900">{needAttentionCount} Menu</p>
-          <p className="mt-1 text-xs text-amber-800">
-            Margin tergerus kenaikan bahan baku (&lt;38%)
+          <p className="font-display mt-2.5 text-2xl font-semibold text-[#7C2D12]">
+            {needAttentionCount} Menu
+          </p>
+          <p className="mt-1 text-xs text-[#9A3412]">
+            Margin tertekan kenaikan bahan baku (&lt;38%)
           </p>
         </div>
       </div>
 
       {/* Product Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="font-display text-lg font-semibold text-[#1C1917]">
               Tabel Profitabilitas &amp; HPP Per Menu
             </h2>
-            <p className="text-xs text-slate-500">
-              Klik "Simulasi" untuk menguji harga atau "+ Tambah Menu" untuk menambah katalog ke database
+            <p className="text-xs text-[#78716C]">
+              Pilih menu untuk uji simulasi harga atau tambahkan katalog baru ke database
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -152,10 +162,10 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     categoryFilter === cat
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#1C1917] text-[#FAF8F4]'
+                      : 'bg-[#F3EFE7] text-[#57534E] hover:bg-[#EAE4D8]'
                   }`}
                 >
                   {cat}
@@ -165,7 +175,7 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
             <button
               type="button"
               onClick={() => setShowAddForm((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#1B4332] px-3 py-1.5 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
             >
               <Plus className="h-3.5 w-3.5" />
               Tambah Menu
@@ -176,7 +186,7 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
         {showAddForm && (
           <form
             onSubmit={handleCreateProduct}
-            className="mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5"
+            className="mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-xl border border-[#DDD6C7] bg-[#FAF8F4] p-3.5"
           >
             <input
               type="text"
@@ -184,12 +194,12 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Nama menu baru..."
-              className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="sm:col-span-2 rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
             />
             <select
               value={newCat}
               onChange={(e) => setNewCat(e.target.value as Product['category'])}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-xs text-[#1C1917]"
             >
               <option value="Makanan">Makanan</option>
               <option value="Minuman">Minuman</option>
@@ -202,7 +212,7 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
               value={newPrice}
               onChange={(e) => setNewPrice(e.target.value)}
               placeholder="Harga jual"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-xs text-[#1C1917] tabular-nums"
             />
             <div className="flex gap-2">
               <input
@@ -212,11 +222,11 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
                 value={newHpp}
                 onChange={(e) => setNewHpp(e.target.value)}
                 placeholder="HPP"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                className="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-xs text-[#1C1917] tabular-nums"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                className="shrink-0 rounded-lg bg-[#1B4332] px-3 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326]"
               >
                 Simpan
               </button>
@@ -225,9 +235,9 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
         )}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse tabular-nums">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[#E6E0D4] text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
                 <th className="py-3 pr-3">Nama Menu</th>
                 <th className="py-3 px-3 text-right">Harga Jual</th>
                 <th className="py-3 px-3 text-right">HPP / Modal</th>
@@ -239,54 +249,54 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
                 <th className="py-3 pl-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-[#EDE8DE] text-sm">
               {filtered.map((row) => {
                 const isSelected = selectedPerf?.product.id === row.product.id;
                 return (
                   <tr
                     key={row.product.id}
                     className={`transition ${
-                      isSelected ? 'bg-emerald-50/50' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EDF5F0]/60' : 'hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <td className="py-3 pr-3">
-                      <p className="font-bold text-slate-900">{row.product.name}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="font-semibold text-[#1C1917]">{row.product.name}</p>
+                      <p className="text-[11px] text-[#78716C]">
                         {row.product.category}
-                        {row.product.notes ? ` • ${row.product.notes}` : ''}
+                        {row.product.notes ? ` · ${row.product.notes}` : ''}
                       </p>
                     </td>
-                    <td className="py-3 px-3 text-right font-semibold text-slate-800 whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-medium text-[#44403C] whitespace-nowrap">
                       {formatRupiah(row.product.sellingPrice)}
                     </td>
-                    <td className="py-3 px-3 text-right text-slate-600 whitespace-nowrap">
+                    <td className="py-3 px-3 text-right text-[#78716C] whitespace-nowrap">
                       {formatRupiah(row.product.hpp)}
                     </td>
-                    <td className="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-semibold text-[#1C1917] whitespace-nowrap">
                       {formatRupiah(row.unitProfit)}
                     </td>
-                    <td className="py-3 px-3 text-right font-extrabold whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-semibold whitespace-nowrap">
                       <span
                         className={
                           row.marginPct >= 38
-                            ? 'text-emerald-600'
+                            ? 'text-[#1B4332]'
                             : row.marginPct >= 25
-                              ? 'text-amber-600'
-                              : 'text-rose-600'
+                              ? 'text-[#B45309]'
+                              : 'text-[#9A3412]'
                         }
                       >
                         {formatPercent(row.marginPct)}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-right text-slate-700 whitespace-nowrap">
+                    <td className="py-3 px-3 text-right text-[#57534E] whitespace-nowrap">
                       {row.qtySold}x
                     </td>
-                    <td className="py-3 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-semibold text-[#1B4332] whitespace-nowrap">
                       {formatRupiah(row.grossProfit)}
                     </td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">
                       <span
-                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                           STATUS_STYLE[row.status]
                         }`}
                       >
@@ -297,10 +307,10 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectForSim(row)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                        className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                           isSelected
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            ? 'bg-[#1B4332] text-[#FAF8F4]'
+                            : 'bg-[#F3EFE7] text-[#44403C] hover:bg-[#EAE4D8]'
                         }`}
                       >
                         Simulasi
@@ -316,18 +326,18 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
 
       {/* What-If Simulator */}
       {selectedPerf && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                <SlidersHorizontal className="h-5 w-5" />
+        <div className="rounded-xl border border-[#D6CFC2] bg-white p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EDF5F0] text-[#1B4332]">
+                <SlidersHorizontal className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="font-display text-lg font-semibold text-[#1C1917]">
                   Simulasi What-If Harga &amp; HPP: {selectedPerf.product.name}
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Geser harga jual atau HPP untuk melihat dampak ke margin dan proyeksi laba bulanan
+                <p className="text-xs text-[#78716C]">
+                  Uji perubahan harga jual atau biaya bahan untuk melihat proyeksi laba bulanan
                 </p>
               </div>
             </div>
@@ -336,18 +346,18 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
               onClick={() =>
                 onUpdateProduct(selectedPerf.product.id, simPrice, simHpp)
               }
-              className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm transition"
+              className="rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
             >
               Terapkan ke Produk Ini
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="space-y-4">
+            <div className="space-y-4 tabular-nums">
               <div>
                 <div className="flex justify-between text-xs font-semibold mb-1.5">
-                  <span className="text-slate-700">Simulasi Harga Jual</span>
-                  <span className="font-extrabold text-emerald-700">
+                  <span className="text-[#44403C]">Simulasi Harga Jual</span>
+                  <span className="font-bold text-[#1B4332]">
                     {formatRupiah(simPrice)}
                   </span>
                 </div>
@@ -358,9 +368,9 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
                   step={500}
                   value={simPrice}
                   onChange={(e) => setSimPrice(Number(e.target.value))}
-                  className="w-full accent-emerald-600"
+                  className="w-full accent-[#1B4332]"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400">
+                <div className="flex justify-between text-[11px] text-[#78716C]">
                   <span>Rp5.000</span>
                   <span>Saat ini: {formatRupiah(selectedPerf.product.sellingPrice)}</span>
                   <span>Rp45.000</span>
@@ -369,8 +379,8 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
 
               <div>
                 <div className="flex justify-between text-xs font-semibold mb-1.5">
-                  <span className="text-slate-700">Simulasi HPP / Biaya Bahan Per Porsi</span>
-                  <span className="font-extrabold text-slate-900">
+                  <span className="text-[#44403C]">Simulasi HPP / Biaya Bahan Per Porsi</span>
+                  <span className="font-bold text-[#1C1917]">
                     {formatRupiah(simHpp)}
                   </span>
                 </div>
@@ -381,9 +391,9 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
                   step={200}
                   value={simHpp}
                   onChange={(e) => setSimHpp(Number(e.target.value))}
-                  className="w-full accent-slate-700"
+                  className="w-full accent-[#57534E]"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400">
+                <div className="flex justify-between text-[11px] text-[#78716C]">
                   <span>Rp1.500</span>
                   <span>Saat ini: {formatRupiah(selectedPerf.product.hpp)}</span>
                   <span>Rp30.000</span>
@@ -391,50 +401,50 @@ export const ProductHppPage: React.FC<ProductHppPageProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center rounded-xl bg-slate-50 p-4 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center rounded-xl bg-[#FAF8F4] p-4 border border-[#E6E0D4] tabular-nums">
               <div>
-                <p className="text-[11px] font-semibold text-slate-500">Laba Baru / Unit</p>
+                <p className="text-[11px] font-medium text-[#78716C]">Laba Baru / Unit</p>
                 <p
-                  className={`mt-1 text-lg font-extrabold ${
-                    simUnitProfit >= 0 ? 'text-slate-900' : 'text-rose-600'
+                  className={`font-display mt-1 text-lg font-semibold ${
+                    simUnitProfit >= 0 ? 'text-[#1C1917]' : 'text-[#9A3412]'
                   }`}
                 >
                   {formatRupiah(simUnitProfit)}
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#78716C]">
                   Awal: {formatRupiah(selectedPerf.unitProfit)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-slate-500">Margin Baru</p>
+                <p className="text-[11px] font-medium text-[#78716C]">Margin Baru</p>
                 <p
-                  className={`mt-1 text-lg font-extrabold ${
+                  className={`font-display mt-1 text-lg font-semibold ${
                     simMarginPct >= 38
-                      ? 'text-emerald-600'
+                      ? 'text-[#1B4332]'
                       : simMarginPct >= 25
-                        ? 'text-amber-600'
-                        : 'text-rose-600'
+                        ? 'text-[#B45309]'
+                        : 'text-[#9A3412]'
                   }`}
                 >
                   {formatPercent(simMarginPct)}
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#78716C]">
                   Awal: {formatPercent(selectedPerf.marginPct)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-slate-500">
+                <p className="text-[11px] font-medium text-[#78716C]">
                   Proyeksi Dampak / Bulan
                 </p>
                 <p
-                  className={`mt-1 text-lg font-extrabold ${
-                    monthlyDeltaProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                  className={`font-display mt-1 text-lg font-semibold ${
+                    monthlyDeltaProfit >= 0 ? 'text-[#1B4332]' : 'text-[#9A3412]'
                   }`}
                 >
                   {monthlyDeltaProfit >= 0 ? '+' : ''}
                   {formatRupiah(monthlyDeltaProfit)}
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#78716C]">
                   Asumsi {baselineMonthlyQty} porsi/bln
                 </p>
               </div>

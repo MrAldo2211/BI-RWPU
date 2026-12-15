@@ -5,10 +5,10 @@ import {
   ArrowRight,
   Lightbulb,
   Loader2,
+  MessageSquare,
   PackageCheck,
   RefreshCw,
   Send,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { AppTab, BiInsight } from '../types';
@@ -29,32 +29,32 @@ const INSIGHT_STYLE: Record<
   BiInsight['severity'],
   {
     wrapper: string;
-    badge: string;
+    labelText: string;
     badgeLabel: string;
     icon: React.ComponentType<{ className?: string }>;
   }
 > = {
   critical: {
-    wrapper: 'border-rose-200 bg-rose-50/70',
-    badge: 'bg-rose-600 text-white',
+    wrapper: 'border-[#E6E0D4] border-l-4 border-l-[#9A3412] bg-white',
+    labelText: 'text-[#9A3412]',
     badgeLabel: 'Prioritas Kritis',
     icon: AlertOctagon,
   },
   warning: {
-    wrapper: 'border-amber-200 bg-amber-50/70',
-    badge: 'bg-amber-500 text-white',
+    wrapper: 'border-[#E6E0D4] border-l-4 border-l-[#B45309] bg-white',
+    labelText: 'text-[#B45309]',
     badgeLabel: 'Perlu Tindakan',
     icon: AlertTriangle,
   },
   opportunity: {
-    wrapper: 'border-emerald-200 bg-emerald-50/70',
-    badge: 'bg-emerald-600 text-white',
+    wrapper: 'border-[#E6E0D4] border-l-4 border-l-[#1B4332] bg-white',
+    labelText: 'text-[#1B4332]',
     badgeLabel: 'Peluang Laba',
     icon: TrendingUp,
   },
   positive: {
-    wrapper: 'border-sky-200 bg-sky-50/70',
-    badge: 'bg-sky-600 text-white',
+    wrapper: 'border-[#E6E0D4] border-l-4 border-l-[#57534E] bg-white',
+    labelText: 'text-[#57534E]',
     badgeLabel: 'Performa Baik',
     icon: Lightbulb,
   },
@@ -122,30 +122,30 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Interactive Gemini BI Advisor */}
-      <div className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-md">
-        <div className="flex items-center gap-2.5 mb-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500 text-white">
-            <Sparkles className="h-4 w-4" />
+      {/* Interactive BI Advisor (Flat Deep Forest) */}
+      <div className="rounded-xl bg-[#1B4332] p-6 text-[#FAF8F4]">
+        <div className="flex items-start gap-3 mb-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#143326] text-[#FAF8F4]">
+            <MessageSquare className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-base font-extrabold">
-              Tanya Asisten BI (Gemini AI — Berbasis Data Usaha Anda)
+            <h2 className="font-display text-lg font-semibold">
+              Konsultan Business Intelligence (Berbasis Data Usaha Anda)
             </h2>
-            <p className="text-xs text-slate-300">
-              Tanyakan apa saja soal laba, harga menu, atau prioritas belanja bahan baku
+            <p className="text-xs text-[#FAF8F4]/75">
+              Tanyakan soal penetapan harga menu, penyelamatan arus kas, atau prioritas belanja stok
             </p>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {QUICK_AI_QUESTIONS.map((q) => (
             <button
               key={q}
               type="button"
               disabled={askingAi}
               onClick={() => askAdvisor(q)}
-              className="rounded-xl border border-slate-600 bg-slate-800/80 px-3 py-1.5 text-[11px] font-medium text-slate-200 hover:border-emerald-400 hover:text-white transition"
+              className="rounded-lg border border-[#2F5D48] bg-[#143326]/60 px-3 py-1.5 text-[11px] font-medium text-[#FAF8F4]/90 hover:bg-[#143326] hover:text-white transition"
             >
               {q}
             </button>
@@ -157,29 +157,29 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
             e.preventDefault();
             askAdvisor(question);
           }}
-          className="mt-3 flex gap-2"
+          className="mt-3.5 flex gap-2"
         >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ketik pertanyaan bisnis Anda untuk Gemini AI..."
-            className="flex-1 rounded-xl border border-slate-600 bg-slate-950/70 px-3.5 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="Ketik pertanyaan bisnis Anda..."
+            className="flex-1 rounded-lg border border-[#2F5D48] bg-[#143326] px-3.5 py-2.5 text-xs text-[#FAF8F4] placeholder:text-[#FAF8F4]/55 focus:outline-none focus:ring-2 focus:ring-[#FAF8F4]/40"
           />
           <button
             type="submit"
             disabled={askingAi}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-400 disabled:opacity-60 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F4] px-4 py-2.5 text-xs font-semibold text-[#1B4332] hover:bg-[#F3EFE7] disabled:opacity-60 transition"
           >
             {askingAi ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            Tanya AI
+            Kirim
           </button>
         </form>
 
         {aiAnswer && (
-          <div className="mt-4 rounded-xl border border-emerald-500/30 bg-slate-950/60 p-4 text-xs leading-relaxed text-slate-100 whitespace-pre-line">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1">
-              Jawaban Asisten BI RWPU:
+          <div className="mt-4 rounded-lg border border-[#2F5D48] bg-[#143326]/80 p-4 text-xs leading-relaxed text-[#FAF8F4] whitespace-pre-line">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#D97706] mb-1">
+              Jawaban Asisten BI RWPU
             </span>
             {aiAnswer}
           </div>
@@ -189,11 +189,11 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
       {/* Section 1: Actionable BI Cards */}
       <div className="space-y-3">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Rekomendasi Cerdas Business Intelligence (Bahasa Praktis UMKM)
+          <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+            Rekomendasi Keputusan Bisnis
           </h2>
-          <p className="text-xs text-slate-500">
-            RWPU menerjemahkan pola transaksi dan stok menjadi keputusan bisnis yang langsung bisa dieksekusi
+          <p className="text-xs text-[#78716C]">
+            RWPU menerjemahkan pola transaksi dan stok menjadi tindakan nyata untuk pemilik usaha
           </p>
         </div>
 
@@ -204,31 +204,33 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
             return (
               <div
                 key={ins.id}
-                className={`rounded-2xl border p-5 shadow-xs flex flex-col justify-between ${style.wrapper}`}
+                className={`rounded-xl border p-5 flex flex-col justify-between ${style.wrapper}`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${style.badge}`}
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${style.labelText}`}
                     >
                       <Icon className="h-3.5 w-3.5" />
                       {style.badgeLabel}
                     </span>
-                    <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-slate-800 border border-slate-200">
+                    <span className="rounded-md bg-[#F3EFE7] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#1C1917]">
                       {ins.impactEstimate}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-extrabold text-slate-900">{ins.title}</h3>
-                  <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
+                  <h3 className="font-display text-base font-semibold text-[#1C1917]">
+                    {ins.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs text-[#57534E] leading-relaxed">
                     {ins.description}
                   </p>
 
-                  <div className="mt-3 rounded-xl bg-white/90 p-3 border border-slate-200/80">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <div className="mt-3.5 rounded-lg bg-[#FAF8F4] p-3 border border-[#E6E0D4]">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
                       Saran Tindakan
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                    <p className="mt-1 text-xs font-medium text-[#1C1917]">
                       {ins.recommendation}
                     </p>
                   </div>
@@ -239,7 +241,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate(ins.targetTab!)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1C1917] px-3.5 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#292524] transition"
                     >
                       {ins.actionLabel}
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -253,71 +255,69 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
       </div>
 
       {/* Section 2: Stock Forecast & 1-Click Restock */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <PackageCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Prediksi Umur Stok Bahan Baku &amp; Fluktuasi Harga
-              </h2>
-              <p className="text-xs text-slate-500">
-                Dihitung dari kecepatan pemakaian harian. Klik "Catat Restock" untuk belanja stok + simpan ke database.
-              </p>
-            </div>
+      <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F3EFE7] text-[#1B4332]">
+            <PackageCheck className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+              Prediksi Umur Stok Bahan Baku &amp; Fluktuasi Harga
+            </h2>
+            <p className="text-xs text-[#78716C]">
+              Dihitung dari rata-rata pemakaian harian. Klik &quot;Catat Restock&quot; untuk menambah saldo stok ke database.
+            </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 tabular-nums">
           {stockForecast.map((row) => {
             const pctBar = Math.min(100, Math.round((row.daysLeft / 7) * 100));
             const statusColor =
               row.status === 'Kritis'
-                ? 'bg-rose-500'
+                ? 'bg-[#9A3412]'
                 : row.status === 'Menipis'
-                  ? 'bg-amber-500'
-                  : 'bg-emerald-500';
+                  ? 'bg-[#B45309]'
+                  : 'bg-[#1B4332]';
             const badgeStyle =
               row.status === 'Kritis'
-                ? 'bg-rose-100 text-rose-700 border-rose-200'
+                ? 'bg-[#FDF4EE] text-[#9A3412] border-[#E7C6B3]'
                 : row.status === 'Menipis'
-                  ? 'bg-amber-100 text-amber-800 border-amber-200'
-                  : 'bg-emerald-100 text-emerald-700 border-emerald-200';
+                  ? 'bg-[#FEF7EC] text-[#B45309] border-[#F3D8A8]'
+                  : 'bg-[#EDF5F0] text-[#1B4332] border-[#C5DDD0]';
 
             return (
               <div
                 key={row.item.id}
-                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between"
+                className="rounded-xl border border-[#E6E0D4] bg-[#FAF8F4]/70 p-4 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900">{row.item.name}</h3>
-                      <p className="text-[11px] text-slate-500">
+                      <h3 className="text-sm font-bold text-[#1C1917]">{row.item.name}</h3>
+                      <p className="text-[11px] text-[#78716C]">
                         Pakai rata-rata: {row.item.dailyUsage} {row.item.unit}/hari
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeStyle}`}
+                      className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
                     >
                       {row.status} ({row.daysLeft.toFixed(1)} hr)
                     </span>
                   </div>
 
                   <div className="mt-3">
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="font-semibold text-slate-700">
+                    <div className="flex justify-between text-[11px] mb-1.5">
+                      <span className="font-semibold text-[#44403C]">
                         Sisa: {row.item.currentStock.toFixed(1)} {row.item.unit}
                       </span>
                       <span
-                        className={`font-bold ${
+                        className={`font-semibold ${
                           row.item.lastPriceChangePct > 0
-                            ? 'text-rose-600'
+                            ? 'text-[#9A3412]'
                             : row.item.lastPriceChangePct < 0
-                              ? 'text-emerald-600'
-                              : 'text-slate-500'
+                              ? 'text-[#1B4332]'
+                              : 'text-[#78716C]'
                         }`}
                       >
                         Harga pasar:{' '}
@@ -328,7 +328,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
                             : 'Stabil'}
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#E6E0D4] overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${statusColor}`}
                         style={{ width: `${pctBar}%` }}
@@ -337,10 +337,10 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-                  <div className="text-[11px] text-slate-600">
-                    Saran beli: <strong>+{row.recommendedQty} {row.item.unit}</strong>
-                    <div className="text-slate-500">
+                <div className="mt-4 pt-3 border-t border-[#E6E0D4] flex items-center justify-between gap-2">
+                  <div className="text-[11px] text-[#57534E]">
+                    Saran beli: <strong className="text-[#1C1917]">+{row.recommendedQty} {row.item.unit}</strong>
+                    <div className="text-[#78716C]">
                       Est. {formatRupiah(row.estimatedRestockCost)}
                     </div>
                   </div>
@@ -354,7 +354,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
                         row.item.name
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-[#D6CFC2] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#1B4332] hover:text-[#FAF8F4] hover:border-[#1B4332] transition"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Catat Restock

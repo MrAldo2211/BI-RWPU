@@ -61,11 +61,11 @@ export interface KurReadiness {
 }
 
 const EXPENSE_COLORS: Record<string, string> = {
-  'Bahan Baku': '#10b981',
-  'Gaji Karyawan': '#3b82f6',
-  Operasional: '#f59e0b',
-  Kemasan: '#8b5cf6',
-  'Pribadi (Tercampur)': '#ef4444',
+  'Bahan Baku': '#1B4332',
+  'Gaji Karyawan': '#3F4E4F',
+  Operasional: '#B45309',
+  Kemasan: '#78716C',
+  'Pribadi (Tercampur)': '#9A3412',
 };
 
 export function filterTransactionsByPeriod(

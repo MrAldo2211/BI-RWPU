@@ -84,7 +84,7 @@ export function App() {
           businessName={store.business.name}
         />
       ) : (
-        <div className="min-h-screen flex bg-slate-50 text-slate-900">
+        <div className="min-h-screen flex bg-[#FAF8F4] text-[#1C1917]">
           <Sidebar
             activeTab={activeTab}
             onSelectTab={setActiveTab}
@@ -110,11 +110,11 @@ export function App() {
               onOpenMobileMenu={() => setMobileOpen(true)}
             />
 
-            <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+            <main className="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto">
               {store.loadingCloud ? (
-                <div className="flex h-64 items-center justify-center gap-2 text-sm font-semibold text-slate-500">
-                  <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
-                  Menghubungkan ke Supabase Cloud...
+                <div className="flex h-64 items-center justify-center gap-2.5 text-sm font-medium text-[#57534E]">
+                  <Loader2 className="h-5 w-5 animate-spin text-[#1B4332]" />
+                  Memuat buku kas dari Supabase Cloud...
                 </div>
               ) : (
                 <>
@@ -189,17 +189,19 @@ export function App() {
               )}
             </main>
 
-            <footer className="border-t border-slate-200 bg-white px-6 py-3 text-center text-[11px] text-slate-500">
-              <strong>Ronggo Warsito Pranoto Utomo (RWPU) SaaS</strong> •{' '}
+            <footer className="border-t border-[#E6E0D4] bg-[#FAF8F4] px-6 py-3.5 text-center text-[11px] text-[#78716C]">
+              <strong className="font-semibold text-[#57534E]">
+                Ronggo Warsito Pranoto Utomo (RWPU)
+              </strong>{' '}
+              ·{' '}
               {store.business.isDemo ? (
                 <>
-                  Menggunakan <strong>Data Simulasi</strong> Studi Kasus UMKM (
-                  {store.business.name})
+                  Data Simulasi Studi Kasus UMKM ({store.business.name})
                 </>
               ) : (
                 <>Workspace UMKM Aktif: {store.business.name}</>
               )}{' '}
-              • Proyek Akhir Business Intelligence
+              · Proyek Akhir Business Intelligence
             </footer>
           </div>
         </div>
@@ -221,8 +223,8 @@ export function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold text-white shadow-xl border border-slate-700 max-w-sm">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-[#1C1917] px-4 py-3 text-xs font-medium text-[#FAF8F4] shadow-lg border border-[#3F3A36] max-w-sm">
+          <CheckCircle2 className="h-4 w-4 text-[#D97706] shrink-0" />
           <span>{toast}</span>
         </div>
       )}

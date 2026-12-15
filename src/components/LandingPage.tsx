@@ -1,18 +1,12 @@
 import React from 'react';
 import {
   ArrowRight,
-  BarChart3,
+  ArrowUpRight,
   Bot,
-  Camera,
-  CheckCircle2,
-  FileText,
-  Lightbulb,
   LogIn,
-  MessageSquare,
   ShieldCheck,
-  Sparkles,
-  TrendingUp,
 } from 'lucide-react';
+import { RwpuLogo } from './RwpuLogo';
 
 interface LandingPageProps {
   onEnterDemo: () => void;
@@ -20,6 +14,29 @@ interface LandingPageProps {
   isSignedIn: boolean;
   businessName: string;
 }
+
+const PILLARS = [
+  {
+    num: '01',
+    title: 'Catat Semudah Chatting',
+    desc: 'Ketik kalimat bebas atau pesan suara — sistem langsung memecah multi-transaksi dalam satu pesan ke buku kas.',
+  },
+  {
+    num: '02',
+    title: 'Scan Foto Struk Asli',
+    desc: 'Unggah foto nota belanja pasar atau minimarket; Vision OCR mengekstrak total belanja dan menambah stok otomatis.',
+  },
+  {
+    num: '03',
+    title: 'Anti-Buta HPP & Margin',
+    desc: 'Ketahui menu penyumbang laba terbesar serta menu yang marginnya tergerus kenaikan bahan baku lewat simulator harga.',
+  },
+  {
+    num: '04',
+    title: 'Laporan PDF Siap KUR',
+    desc: 'Memisahkan pengambilan kas pribadi dari laci usaha dan mencetak laporan laba-rugi formal untuk pengajuan modal bank.',
+  },
+];
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onEnterDemo,
@@ -31,31 +48,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) || 'ronggowarsito_bot';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#FAF8F4] text-[#1C1917]">
+      {/* Minimal Sticky Top Navbar */}
+      <header className="sticky top-0 z-40 border-b border-[#E6E0D4] bg-[#FAF8F4]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
-              <BarChart3 className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-extrabold tracking-tight text-white">Ronggo Warsito Pranoto Utomo</span>
-                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                  RWPU • LIVE SAAS
-                </span>
+          <div className="flex items-center gap-3 min-w-0">
+            <RwpuLogo size={38} className="shrink-0" />
+            <div className="min-w-0">
+              <div className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#1C1917] truncate">
+                Ronggo Warsito Pranoto Utomo
               </div>
-              <p className="text-[11px] text-slate-400">Mini BI &amp; Asisten Keuangan UMKM</p>
+              <p className="text-[11px] text-[#78716C]">
+                RWPU · Asisten Keuangan &amp; Mini BI UMKM
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             {isSignedIn ? (
               <button
                 type="button"
                 onClick={onEnterDemo}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-400 transition"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
               >
                 Buka Dashboard ({businessName})
                 <ArrowRight className="h-4 w-4" />
@@ -65,7 +79,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6C7] bg-white px-3.5 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F3EFE7] transition"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   Masuk
@@ -73,9 +87,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onEnterDemo}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-400 shadow-lg shadow-emerald-500/25 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
                 >
-                  Coba Demo Instan
+                  Buka Demo
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </>
@@ -84,36 +98,36 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.18),transparent_55%)]" />
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24 relative">
-          <div className="max-w-3xl">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Gemini Vision AI + Supabase Cloud Realtime + Telegram Live Bot
+      {/* Asymmetrical Editorial Hero */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          {/* Left Column (7 cols) */}
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A3412]">
+              <span className="h-px w-6 bg-[#9A3412]" />
+              Asisten Keuangan &amp; BI Mikro UMKM
             </div>
 
-            <h1 className="mt-6 text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-              Omzet Ramai Tapi Kas Sering Kosong?{' '}
-              <span className="text-emerald-400">
-                Catat Lewat Chat, Ketahui Laba Bersih Dalam 5 Detik.
+            <h1 className="font-display mt-5 text-3xl sm:text-5xl font-semibold tracking-tight text-[#1C1917] leading-[1.15]">
+              Omzet ramai, tapi kas sering kosong?{' '}
+              <span className="text-[#1B4332]">
+                Catat lewat chat, tahu laba bersih dalam 5 detik.
               </span>
             </h1>
 
-            <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Ronggo Warsito Pranoto Utomo (RWPU) adalah asisten keuangan &amp; <em>Business Intelligence</em> mikro untuk 65+ juta
-              UMKM Indonesia. Cukup ketik transaksi atau foto struk belanja lewat Telegram, WhatsApp,
-              atau Web — otomatis jadi pembukuan HPP, deteksi kebocoran kas, dan laporan siap KUR.
+            <p className="mt-5 max-w-2xl text-base sm:text-[17px] text-[#57534E] leading-relaxed">
+              Ronggo Warsito Pranoto Utomo (RWPU) membantu pelaku UMKM Indonesia mencatat
+              pemasukan, biaya bahan baku, dan kebocoran kas pribadi cukup lewat Telegram,
+              WhatsApp, atau Web — langsung tersusun menjadi analisis HPP dan laporan siap KUR.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={onEnterDemo}
-                className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-emerald-500/30 hover:bg-emerald-400 transition"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#1B4332] px-6 py-3.5 text-sm font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
               >
-                Coba Demo Interaktif (Tanpa Login)
+                Coba Demo Interaktif
                 <ArrowRight className="h-4 w-4" />
               </button>
 
@@ -121,9 +135,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('register')}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-6 py-3.5 text-sm font-bold text-slate-100 hover:bg-slate-800 transition"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#D6CFC2] bg-white px-5 py-3.5 text-sm font-semibold text-[#1C1917] hover:bg-[#F3EFE7] transition"
                 >
-                  Daftarkan UMKM Saya (Gratis)
+                  Daftarkan UMKM Saya
                 </button>
               )}
 
@@ -131,112 +145,161 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 href={`https://t.me/${telegramBotUsername}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl border border-sky-500/40 bg-sky-500/10 px-5 py-3.5 text-sm font-bold text-sky-300 hover:bg-sky-500/20 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#1B4332] hover:text-[#9A3412] transition"
               >
                 <Bot className="h-4 w-4" />
                 Tes Bot @{telegramBotUsername}
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Zero Learning Curve
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                OCR Foto Struk Belanja Asli
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Mulai Rp0 — Paket Juragan Rp29.000/bln
-              </span>
+            <div className="mt-9 pt-6 border-t border-[#E6E0D4] flex flex-wrap items-center gap-x-8 gap-y-2 text-xs text-[#78716C]">
+              <span>Tanpa training kasir</span>
+              <span>OCR foto struk belanja asli</span>
+              <span>Mulai Rp0 · Paket Juragan Rp29.000/bln</span>
+            </div>
+          </div>
+
+          {/* Right Column (5 cols): Editorial Ledger Preview */}
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-[#E6E0D4] bg-white p-6 shadow-xs">
+              <div className="flex items-start justify-between gap-2 pb-4 border-b border-[#EDE8DE]">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+                    Contoh Buku Kas Harian
+                  </p>
+                  <h2 className="font-display mt-1 text-lg font-semibold text-[#1C1917]">
+                    Kedai Kopi &amp; Geprek Nusantara
+                  </h2>
+                </div>
+                <span className="rounded bg-[#EDE8DE] px-2 py-0.5 text-[10px] font-semibold text-[#57534E]">
+                  Simulasi 14 Hari
+                </span>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-4 pb-4 border-b border-[#EDE8DE] tabular-nums">
+                <div>
+                  <p className="text-[11px] text-[#78716C]">Total Omzet</p>
+                  <p className="font-display mt-0.5 text-xl font-semibold text-[#1C1917]">
+                    Rp7.450.000
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-[#78716C]">Laba Bersih Usaha</p>
+                  <p className="font-display mt-0.5 text-xl font-semibold text-[#1B4332]">
+                    Rp4.595.000
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-[#78716C]">Margin Bersih</p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#1C1917]">61,7%</p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-[#78716C]">Kas Pribadi Dipisah</p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#9A3412]">Rp150.000</p>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2.5 text-xs">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+                  Jejak Catatan Via Chat Terbaru
+                </p>
+                {[
+                  { desc: 'Jual 15 Es Kopi Susu Gula Aren', src: 'Telegram', val: '+Rp270.000', pos: true },
+                  { desc: 'Bayar gas elpiji 2 tabung & galon', src: 'Foto Struk', val: '-Rp88.000', pos: false },
+                  { desc: 'Ambil kas bensin pribadi (terpisah)', src: 'Deteksi Otomatis', val: '-Rp65.000', leak: true },
+                ].map((row) => (
+                  <div
+                    key={row.desc}
+                    className="flex items-center justify-between gap-2 py-1.5 border-b border-[#F3EFE7] last:border-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-[#1C1917] truncate">{row.desc}</p>
+                      <p className="text-[11px] text-[#78716C]">{row.src}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 font-semibold tabular-nums ${
+                        row.pos
+                          ? 'text-[#1B4332]'
+                          : row.leak
+                            ? 'text-[#9A3412]'
+                            : 'text-[#57534E]'
+                      }`}
+                    >
+                      {row.val}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 4 Core Pillars */}
-      <section className="border-t border-slate-800/80 bg-slate-900/50 py-14">
+      <section className="border-t border-[#E6E0D4] bg-[#F3EFE7]/70 py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-10">
-            <h2 className="text-2xl font-extrabold text-white">
-              Kenapa Ronggo Warsito Pranoto Utomo (RWPU) Dibutuhkan UMKM Indonesia?
+          <div className="max-w-2xl mb-10">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1917]">
+              Mengapa RWPU Dirancang Berbeda dari Aplikasi Kasir Biasa?
             </h2>
-            <p className="mt-1.5 text-sm text-slate-400">
-              Kompetitor berhenti di "mencatat transaksi"; RWPU membantu UMKM mengerti dan menaikkan keuntungan.
+            <p className="mt-2 text-sm text-[#57534E]">
+              Aplikasi kasir berhenti di mencatat transaksi; RWPU membantu pemilik warung
+              memahami margin dan menjaga arus kas tetap sehat.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: MessageSquare,
-                title: 'Catat Semudah Chatting',
-                desc: 'Ketik kalimat bebas atau kirim pesan suara — AI otomatis memecah multi-transaksi dalam satu kalimat.',
-              },
-              {
-                icon: Camera,
-                title: 'Scan Foto Struk Asli',
-                desc: 'Foto nota belanja pasar/minimarket pakai kamera HP; Gemini Vision AI mengekstrak nominal & menambah stok.',
-              },
-              {
-                icon: TrendingUp,
-                title: 'Anti-Buta HPP & Margin',
-                desc: 'Tahu persis menu mana penyumbang laba terbesar dan mana yang tergerus kenaikan bahan baku + simulator harga.',
-              },
-              {
-                icon: FileText,
-                title: 'Laporan PDF Siap KUR',
-                desc: 'Memisahkan uang pribadi dari kas warung dan mencetak laporan laba-rugi formal untuk pengajuan modal bank.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:border-emerald-500/40 transition"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-white">{item.title}</h3>
-                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {PILLARS.map((item) => (
+              <div
+                key={item.num}
+                className="border-t-2 border-[#D6CFC2] pt-4 flex flex-col justify-between"
+              >
+                <div>
+                  <span className="font-mono-code text-xs font-semibold text-[#9A3412]">
+                    {item.num}
+                  </span>
+                  <h3 className="font-display mt-2 text-lg font-semibold text-[#1C1917]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs text-[#57534E] leading-relaxed">{item.desc}</p>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Architecture Strip */}
-      <section className="border-t border-slate-800/80 py-12">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-3xl border border-emerald-500/20 bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 p-6 sm:p-8">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-              <Lightbulb className="h-4 w-4" />
-              SIAP PRESENTASI &amp; DEMO REAL-TIME
+      {/* Calm CTA Band */}
+      <section className="py-12">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-2xl bg-[#1B4332] px-6 py-8 sm:px-10 text-[#FAF8F4]">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D97706]">
+                Siap Demo Real-Time
+              </p>
+              <h3 className="font-display text-2xl font-semibold text-[#FAF8F4]">
+                Kirim chat dari ponsel lewat Telegram, lihat grafik pembukuan bergerak seketika.
+              </h3>
+              <p className="text-xs sm:text-sm text-[#FAF8F4]/80">
+                Mode demo menggunakan studi kasus simulasi UMKM{' '}
+                <em>Kedai Kopi &amp; Geprek Nusantara</em> di database Supabase Cloud.
+              </p>
             </div>
-            <h3 className="text-xl font-extrabold text-white">
-              Coba Kirim Chat dari HP Anda via Telegram, Lihat Grafik Bergerak Langsung!
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300">
-              Data pada mode demo menggunakan studi kasus simulasi UMKM <em>Kedai Kopi &amp; Geprek Nusantara</em> di database cloud Supabase dengan sinkronisasi real-time.
-            </p>
+            <button
+              type="button"
+              onClick={onEnterDemo}
+              className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-[#FAF8F4] px-5 py-3 text-sm font-semibold text-[#1B4332] hover:bg-[#F3EFE7] transition"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Masuk ke Dashboard
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onEnterDemo}
-            className="shrink-0 inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-emerald-50 transition"
-          >
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            Masuk ke Dashboard Sekarang
-          </button>
         </div>
       </section>
 
-      <footer className="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        Ronggo Warsito Pranoto Utomo (RWPU) SaaS • Proyek Akhir Business Intelligence (Data-Driven Business Innovation &amp; Decision Making)
+      <footer className="border-t border-[#E6E0D4] py-6 text-center text-xs text-[#78716C]">
+        Ronggo Warsito Pranoto Utomo (RWPU) · Proyek Akhir Business Intelligence
       </footer>
     </div>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogIn, LogOut, Menu, MessageSquarePlus, Radio, Store } from 'lucide-react';
+import { LogIn, LogOut, Menu, MessageSquarePlus, Store } from 'lucide-react';
 import { AppTab, BusinessProfile, PeriodFilter } from '../types';
 
 interface TopBarProps {
@@ -17,32 +17,32 @@ interface TopBarProps {
 
 const TAB_TITLES: Record<AppTab, { title: string; subtitle: string }> = {
   dashboard: {
-    title: 'Dashboard Ringkasan Bisnis',
-    subtitle: 'Pantau omzet, pengeluaran, laba bersih, dan tren harian secara real-time',
+    title: 'Ringkasan Pembukuan Usaha',
+    subtitle: 'Pantau omzet, pengeluaran usaha, laba bersih, dan tren harian',
   },
   whatsapp: {
-    title: 'Chat & Scan Struk AI (Omnichannel)',
-    subtitle: 'Ketik transaksi atau unggah foto struk belanja asli — Gemini AI otomatis mencatat',
+    title: 'Catat via Chat & Foto Struk',
+    subtitle: 'Ketik transaksi harian atau unggah nota belanja untuk pencatatan otomatis',
   },
   hpp: {
     title: 'Analisis Produk, HPP & Simulasi Harga',
-    subtitle: 'Deteksi menu paling menguntungkan dan uji skenario kenaikan bahan baku',
+    subtitle: 'Evaluasi margin per menu dan uji skenario kenaikan harga bahan baku',
   },
   insights: {
-    title: 'Insight Cerdas BI, Tanya AI & Prediksi Stok',
-    subtitle: 'Rekomendasi tindakan berbahasa sederhana + Asisten BI Gemini + peringatan stok',
+    title: 'Insight Business Intelligence & Stok',
+    subtitle: 'Rekomendasi keputusan praktis, konsultan BI, dan peringatan umur stok',
   },
   reports: {
-    title: 'Laporan Laba-Rugi & Kesiapan KUR',
-    subtitle: 'Laporan keuangan siap cetak PDF untuk evaluasi usaha & pengajuan modal bank',
+    title: 'Laporan Laba-Rugi & Kelayakan KUR',
+    subtitle: 'Laporan keuangan formal siap ekspor PDF untuk pengajuan modal bank',
   },
   integrations: {
-    title: 'Integrasi Bot Live (Telegram & WhatsApp)',
-    subtitle: 'Hubungkan HP Anda untuk mencatat transaksi & foto struk langsung ke dashboard',
+    title: 'Integrasi Bot Telegram & WhatsApp',
+    subtitle: 'Sambungkan ponsel untuk mencatat transaksi langsung ke buku kas',
   },
   pricing: {
-    title: 'Paket Berlangganan SaaS & Kalkulator ROI',
-    subtitle: 'Model bisnis RWPU & simulasi penghematan untuk UMKM mikro-kecil',
+    title: 'Paket Berlangganan & Kalkulator ROI',
+    subtitle: 'Struktur paket SaaS RWPU serta simulasi penghematan untuk UMKM',
   },
 };
 
@@ -61,54 +61,51 @@ export const TopBar: React.FC<TopBarProps> = ({
   const info = TAB_TITLES[activeTab];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-      <div className="flex flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+    <header className="sticky top-0 z-30 border-b border-[#E6E0D4] bg-[#FAF8F4]/95 backdrop-blur-md">
+      <div className="flex flex-col gap-3 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-3">
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="lg:hidden mt-0.5 rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+            className="lg:hidden mt-0.5 rounded-lg border border-[#DDD6C7] bg-white p-2 text-[#57534E] hover:bg-[#F3EFE7]"
             aria-label="Buka navigasi"
           >
             <Menu className="h-5 w-5" />
           </button>
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">{info.title}</h1>
-              {business.isDemo ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
-                  Mode Data Simulasi
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200">
-                  Akun UMKM Aktif
-                </span>
-              )}
-              {realtimeConnected && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700 border border-sky-200">
-                  <Radio className="h-3 w-3 animate-pulse text-sky-600" />
-                  Cloud Realtime
-                </span>
-              )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#1C1917]">
+                {info.title}
+              </h1>
+              <span className="rounded bg-[#EDE8DE] px-2 py-0.5 text-[11px] font-medium text-[#57534E]">
+                {business.isDemo ? 'Mode Simulasi' : 'Akun Terdaftar'}
+              </span>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                <Store className="h-3.5 w-3.5 text-emerald-600" />
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#78716C]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#44403C]">
+                <Store className="h-3.5 w-3.5 text-[#1B4332]" />
                 {business.name}
               </span>
               {business.linkCode && (
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
-                  Kode Bot: {business.linkCode}
+                <span className="rounded bg-[#EDE8DE] px-1.5 py-0.5 font-mono-code text-[10px] font-medium text-[#57534E]">
+                  Kode: {business.linkCode}
                 </span>
               )}
-              <span className="hidden xl:inline">• {info.subtitle}</span>
+              {realtimeConnected && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-[#57534E]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1B4332]" />
+                  Tersambung
+                </span>
+              )}
+              <span className="hidden xl:inline text-[#A8A29E]">·</span>
+              <span className="hidden xl:inline">{info.subtitle}</span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Period Filter */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <div className="inline-flex rounded-lg bg-[#EDE8DE] p-1 border border-[#E2DACB]">
             {(
               [
                 { id: '7d', label: '7 Hari' },
@@ -120,10 +117,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => onPeriodChange(opt.id)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   period === opt.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#1C1917] shadow-2xs'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
                 }`}
               >
                 {opt.label}
@@ -135,10 +132,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onJumpToWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B4332] px-3.5 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
             >
               <MessageSquarePlus className="h-4 w-4" />
-              Catat AI
+              Catat Transaksi
             </button>
           )}
 
@@ -146,7 +143,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F3EFE7] transition"
             >
               <LogOut className="h-3.5 w-3.5" />
               Keluar
@@ -155,7 +152,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F3EFE7] transition"
             >
               <LogIn className="h-3.5 w-3.5" />
               Masuk / Daftar
