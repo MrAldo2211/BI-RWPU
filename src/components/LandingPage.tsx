@@ -234,8 +234,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   Jejak Catatan Via Telegram &amp; Nota Terbaru
                 </p>
                 {[
-                  { desc: 'Jual 2x SSD NVMe Gen4 1TB', src: 'Telegram', val: '+Rp2.300.000', pos: true },
-                  { desc: 'Nota Restock VGA RTX 4060 8GB OC', src: 'Foto Nota Asli', val: '-Rp4.550.000', pos: false },
+                  { desc: 'Jual 2x SSD NVMe Gen4 1TB', src: 'Telegram', val: '+Rp6.300.000', pos: true },
+                  { desc: 'Nota Restock VGA RTX 5060 8GB OC', src: 'Foto Nota Asli', val: '-Rp7.550.000', pos: false },
                   { desc: 'Ambil kas bensin pribadi (terpisah)', src: 'Deteksi Otomatis', val: '-Rp120.000', leak: true },
                 ].map((row) => (
                   <div
