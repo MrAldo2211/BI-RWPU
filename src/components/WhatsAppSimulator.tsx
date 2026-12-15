@@ -335,7 +335,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               disabled={isAiProcessing}
               onClick={() =>
                 onSendMessage(
-                  'Tadi laku 6 geprek ori sama 4 kopi susu, terus beli gas 22rb sama ambil buat bensin pribadi 30rb',
+                  'Tadi laku 6 geprek ori 108rb sama 4 kopi susu 72rb, terus beli gas 22rb sama ambil buat bensin pribadi 30rb',
                   'web-ai'
                 )
               }
@@ -346,7 +346,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
                   Uji Kalimat Gabungan Kompleks (Pecah 3 Transaksi Sekaligus)
                 </p>
                 <p className="text-[11px] text-[#44403C] truncate">
-                  &quot;Tadi laku 6 geprek ori sama 4 kopi susu, terus beli gas 22rb sama ambil buat bensin pribadi 30rb&quot;
+                  &quot;Tadi laku 6 geprek ori 108rb sama 4 kopi susu 72rb, terus beli gas 22rb sama ambil buat bensin pribadi 30rb&quot;
                 </p>
               </div>
               <span className="shrink-0 text-[11px] font-semibold text-[#1B4332]">Kirim →</span>

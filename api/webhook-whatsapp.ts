@@ -216,22 +216,26 @@ export async function POST(request: Request): Promise<Response> {
       businessName: ctx.business_name,
     });
 
-    await callSupabaseRpc('bot_ingest_message', {
-      p_secret: secret,
-      p_channel: 'whatsapp',
-      p_external_id: fromPhone,
-      p_user_text: text || 'Mengirim foto struk belanja via WhatsApp',
-      p_bot_reply: parsed.botReply,
-      p_parsed_summary: parsed.parsedSummary,
-      p_attachment_type: attachmentType,
-      p_struk_title: strukTitle,
-      p_transactions: parsed.transactions,
-    });
+    if (parsed.transactions.length > 0) {
+      await callSupabaseRpc('bot_ingest_message', {
+        p_secret: secret,
+        p_channel: 'whatsapp',
+        p_external_id: fromPhone,
+        p_user_text: text || 'Mengirim foto struk belanja via WhatsApp',
+        p_bot_reply: parsed.botReply,
+        p_parsed_summary: parsed.parsedSummary,
+        p_attachment_type: attachmentType,
+        p_struk_title: strukTitle,
+        p_transactions: parsed.transactions,
+      });
 
-    await sendWhatsAppReply(
-      fromPhone,
-      `*[${ctx.business_name}]*\n${parsed.botReply}\n_${parsed.parsedSummary}_`
-    );
+      await sendWhatsAppReply(
+        fromPhone,
+        `*[${ctx.business_name}]*\n${parsed.botReply}\n_${parsed.parsedSummary}_`
+      );
+    } else {
+      await sendWhatsAppReply(fromPhone, parsed.botReply);
+    }
 
     return Response.json({ ok: true });
   } catch (error) {

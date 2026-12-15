@@ -2,7 +2,7 @@ import { ExpenseCategory, Product, Transaction, TransactionType } from '../types
 import { formatRupiah, getCurrentTimeHm, getTodayIso } from './format';
 
 interface ParseResult {
-  transaction: Transaction;
+  transaction: Transaction | null;
   botReply: string;
   parsedSummary: string;
 }
@@ -21,25 +21,61 @@ const PRODUCT_KEYWORDS: { productId: string; keywords: string[] }[] = [
 function extractAmount(rawText: string): number | null {
   const text = rawText.toLowerCase().replace(/rp\.?\s*/g, '');
 
-  // Match patterns like 180rb, 1.5jt, 1,5 jt, 45k, 120.000
-  const unitMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)\b/);
+  // Match patterns like 180rb, 1.5jt, 1,5 jt, 45k, 15 rebu, 120.000
+  const unitMatch = text.match(/\b(\d+(?:[.,]\d+)?)\s*(jt|juta|jutaan|rb|ribu|rebu|k)\b/);
   if (unitMatch) {
     const numStr = unitMatch[1].replace(',', '.');
     const val = parseFloat(numStr);
     const unit = unitMatch[2];
-    if (unit === 'jt' || unit === 'juta') return Math.round(val * 1_000_000);
+    if (unit.startsWith('jt') || unit.startsWith('juta')) return Math.round(val * 1_000_000);
     return Math.round(val * 1_000);
   }
 
+  const slangMap: { pattern: RegExp; amount: number }[] = [
+    { pattern: /\bsetengah\s+juta\b/, amount: 500_000 },
+    { pattern: /\bsejuta\b/, amount: 1_000_000 },
+    { pattern: /\bgoban\b/, amount: 50_000 },
+    { pattern: /\bceban\b/, amount: 10_000 },
+    { pattern: /\bgoceng\b/, amount: 5_000 },
+    { pattern: /\bseceng\b/, amount: 1_000 },
+    { pattern: /\bseribu\b/, amount: 1_000 },
+  ];
+  for (const s of slangMap) {
+    if (s.pattern.test(text)) return s.amount;
+  }
+
   // Match formatted thousand digits like 180.000 or plain 50000
-  const plainMatches = text.match(/\b\d{1,3}(?:\.\d{3})+\b|\b\d{4,9}\b/g);
+  const plainMatches = text.match(/\b\d{1,3}(?:\.\d{3})+\b|\b[1-9]\d{3,8}\b/g);
   if (plainMatches && plainMatches.length > 0) {
-    // Take the largest numeric token (likely price rather than qty)
     const nums = plainMatches.map((s) => Number(s.replace(/\./g, '')));
     return Math.max(...nums);
   }
 
+  const rpMatch = rawText.toLowerCase().match(/\brp\.?\s*(\d+)\b/);
+  if (rpMatch) return Number(rpMatch[1]);
+
   return null;
+}
+
+function looksLikeChatOrQuestion(rawText: string): boolean {
+  const trimmed = rawText.trim();
+  if (!trimmed) return true;
+  if (trimmed.includes('?')) return true;
+  if (
+    /^(?:emang|apakah|kenapa|kok|gimana|bagaimana|berapa|siapa|dari\s+mana|apa\s+itu|bisa\s+ga|bisa\s+nggak|kok\s+bisa|tolong\s+jelasin|jelasin)\b/i.test(
+      trimmed
+    )
+  ) {
+    return true;
+  }
+  if (
+    /^(?:halo|hai|hi|tes|test|testing|p|pagi|siang|sore|malam|makasih|terima\s+kasih|oke|ok|siap|mantap|sip|yo|bro|min|permisi)[\s!.,]*$/i.test(
+      trimmed
+    )
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function extractQty(rawText: string): number {
@@ -77,18 +113,35 @@ export function parseWhatsAppMessage(
     'pulsa pribadi',
     'jajan anak',
     'ambil kas',
+    'nilep',
     'keperluan rumah',
   ];
   const isPersonalLeak = personalKeywords.some((k) => lower.includes(k));
 
-  const incomeKeywords = ['jual', 'laku', 'terjual', 'order', 'masuk', 'omzet', 'gofood', 'grabfood', 'qris'];
-  const expenseKeywords = ['beli', 'belanja', 'bayar', 'keluar', 'gaji', 'listrik', 'wifi', 'gas', 'sewa', 'bensin', 'restock', 'ambil'];
+  const incomeKeywords = ['jual', 'laku', 'terjual', 'order', 'masuk', 'omzet', 'gofood', 'grabfood', 'qris', 'dapet', 'dapat'];
+  const expenseKeywords = ['beli', 'belanja', 'bayar', 'keluar', 'gaji', 'listrik', 'wifi', 'gas', 'sewa', 'bensin', 'restock', 'ambil', 'kulakan', 'jajan'];
+
+  const hasIncomeWord = incomeKeywords.some((k) => lower.includes(k));
+  const hasExpenseWord = expenseKeywords.some((k) => lower.includes(k));
+  const amount = extractAmount(rawText);
+
+  if (
+    looksLikeChatOrQuestion(rawText) ||
+    amount === null ||
+    amount <= 0 ||
+    (!isPersonalLeak && !hasExpenseWord && !hasIncomeWord)
+  ) {
+    return {
+      transaction: null,
+      botReply:
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+      parsedSummary: '',
+    };
+  }
 
   let type: TransactionType = 'pemasukan';
-  if (isPersonalLeak || expenseKeywords.some((k) => lower.includes(k))) {
+  if (isPersonalLeak || hasExpenseWord) {
     type = 'pengeluaran';
-  } else if (incomeKeywords.some((k) => lower.includes(k))) {
-    type = 'pemasukan';
   }
 
   let category: ExpenseCategory = 'Penjualan';
@@ -105,7 +158,8 @@ export function parseWhatsAppMessage(
       lower.includes('gas') ||
       lower.includes('air') ||
       lower.includes('sewa') ||
-      lower.includes('galon')
+      lower.includes('galon') ||
+      lower.includes('es batu')
     ) {
       category = 'Operasional';
     } else {
@@ -115,15 +169,6 @@ export function parseWhatsAppMessage(
 
   const matchedProduct = type === 'pemasukan' ? matchProduct(rawText, products) : undefined;
   const qty = extractQty(rawText);
-  let amount = extractAmount(rawText);
-
-  if (amount === null) {
-    if (matchedProduct) {
-      amount = matchedProduct.sellingPrice * qty;
-    } else {
-      amount = 50000;
-    }
-  }
 
   const transaction: Transaction = {
     id: `tx-${Date.now()}`,

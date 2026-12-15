@@ -378,7 +378,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
             sender: 'bot',
             text: params.botReply,
             timestamp_label: nowTime,
-            parsed_summary: params.parsedSummary,
+            parsed_summary: params.parsedSummary || null,
           },
         ])
         .select();
@@ -402,66 +402,68 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
         });
       }
 
-      const txPayloads = params.items.map((item) => {
-        const prod = item.product_slug
-          ? products.find((p) => p.slug === item.product_slug || p.id === item.product_slug)
-          : undefined;
-        return {
-          business_id: bizId,
-          tx_date: nowDate,
-          tx_time: nowTime,
-          type: item.type,
-          category: item.category,
-          description: item.description,
-          amount: item.amount,
-          product_id: prod?.id ?? null,
-          qty: item.qty ?? null,
-          source: params.source,
-          is_personal_leak: item.is_personal_leak,
-        };
-      });
-
-      const { data: insertedTxs } = await supabase
-        .from('transactions')
-        .insert(txPayloads)
-        .select();
-
-      if (insertedTxs) {
-        const mappedTxs: Transaction[] = insertedTxs.map((t: Record<string, unknown>) => ({
-          id: String(t.id),
-          date: String(t.tx_date),
-          time: String(t.tx_time),
-          type: t.type as Transaction['type'],
-          category: t.category as Transaction['category'],
-          description: String(t.description),
-          amount: Number(t.amount),
-          productId: t.product_id ? String(t.product_id) : undefined,
-          qty: t.qty ? Number(t.qty) : undefined,
-          source: t.source as Transaction['source'],
-          isPersonalLeak: Boolean(t.is_personal_leak),
-        }));
-        setTransactions((prev) => {
-          const ids = new Set(prev.map((x) => x.id));
-          return [...mappedTxs.filter((x) => !ids.has(x.id)), ...prev];
+      if (params.items.length > 0) {
+        const txPayloads = params.items.map((item) => {
+          const prod = item.product_slug
+            ? products.find((p) => p.slug === item.product_slug || p.id === item.product_slug)
+            : undefined;
+          return {
+            business_id: bizId,
+            tx_date: nowDate,
+            tx_time: nowTime,
+            type: item.type,
+            category: item.category,
+            description: item.description,
+            amount: item.amount,
+            product_id: prod?.id ?? null,
+            qty: item.qty ?? null,
+            source: params.source,
+            is_personal_leak: item.is_personal_leak,
+          };
         });
-      }
 
-      // Update stocks in Supabase
-      for (const item of params.items) {
-        const prod = item.product_slug
-          ? products.find((p) => p.slug === item.product_slug || p.id === item.product_slug)
-          : undefined;
-        const targetSlug = prod?.stockSlug || item.stock_slug;
-        if (!targetSlug) continue;
-        const st = stocks.find((s) => s.slug === targetSlug || s.id === targetSlug);
-        if (!st) continue;
-        const delta =
-          item.type === 'pemasukan'
-            ? -((item.qty ?? 1) * 0.08)
-            : Number(item.stock_delta || 0);
-        if (delta === 0) continue;
-        const nextVal = Math.max(0.1, Number((st.currentStock + delta).toFixed(2)));
-        await supabase.from('stocks').update({ current_stock: nextVal }).eq('id', st.id);
+        const { data: insertedTxs } = await supabase
+          .from('transactions')
+          .insert(txPayloads)
+          .select();
+
+        if (insertedTxs) {
+          const mappedTxs: Transaction[] = insertedTxs.map((t: Record<string, unknown>) => ({
+            id: String(t.id),
+            date: String(t.tx_date),
+            time: String(t.tx_time),
+            type: t.type as Transaction['type'],
+            category: t.category as Transaction['category'],
+            description: String(t.description),
+            amount: Number(t.amount),
+            productId: t.product_id ? String(t.product_id) : undefined,
+            qty: t.qty ? Number(t.qty) : undefined,
+            source: t.source as Transaction['source'],
+            isPersonalLeak: Boolean(t.is_personal_leak),
+          }));
+          setTransactions((prev) => {
+            const ids = new Set(prev.map((x) => x.id));
+            return [...mappedTxs.filter((x) => !ids.has(x.id)), ...prev];
+          });
+        }
+
+        // Update stocks in Supabase
+        for (const item of params.items) {
+          const prod = item.product_slug
+            ? products.find((p) => p.slug === item.product_slug || p.id === item.product_slug)
+            : undefined;
+          const targetSlug = prod?.stockSlug || item.stock_slug;
+          if (!targetSlug) continue;
+          const st = stocks.find((s) => s.slug === targetSlug || s.id === targetSlug);
+          if (!st) continue;
+          const delta =
+            item.type === 'pemasukan'
+              ? -((item.qty ?? 1) * 0.08)
+              : Number(item.stock_delta || 0);
+          if (delta === 0) continue;
+          const nextVal = Math.max(0.1, Number((st.currentStock + delta).toFixed(2)));
+          await supabase.from('stocks').update({ current_stock: nextVal }).eq('id', st.id);
+        }
       }
       return;
     }
@@ -482,23 +484,25 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
       sender: 'bot',
       text: params.botReply,
       timestamp: nowTime,
-      parsedSummary: params.parsedSummary,
+      parsedSummary: params.parsedSummary || undefined,
     };
     setMessages((prev) => [...prev, uMsg, bMsg]);
-    const localTxs: Transaction[] = params.items.map((it, idx) => ({
-      id: `tx-local-${Date.now()}-${idx}`,
-      date: nowDate,
-      time: nowTime,
-      type: it.type,
-      category: it.category,
-      description: it.description,
-      amount: it.amount,
-      productId: it.product_slug ?? undefined,
-      qty: it.qty ?? undefined,
-      source: params.source,
-      isPersonalLeak: it.is_personal_leak,
-    }));
-    setTransactions((prev) => [...localTxs, ...prev]);
+    if (params.items.length > 0) {
+      const localTxs: Transaction[] = params.items.map((it, idx) => ({
+        id: `tx-local-${Date.now()}-${idx}`,
+        date: nowDate,
+        time: nowTime,
+        type: it.type,
+        category: it.category,
+        description: it.description,
+        amount: it.amount,
+        productId: it.product_slug ?? undefined,
+        qty: it.qty ?? undefined,
+        source: params.source,
+        isPersonalLeak: it.is_personal_leak,
+      }));
+      setTransactions((prev) => [...localTxs, ...prev]);
+    }
   };
 
   const sendWebChatMessage = async (
@@ -531,16 +535,24 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
 
       if (res.ok) {
         const data = (await res.json()) as AiParseApiResponse;
-        if (data.ok && data.transactions && data.transactions.length > 0) {
+        if (data.ok && Array.isArray(data.transactions)) {
+          const items = data.transactions;
+          const summary =
+            data.parsedSummary ||
+            (items.length > 0 ? `${items.length} transaksi tercatat` : '');
           await persistParsedResult({
             userText: text,
-            botReply: data.botReply || 'Transaksi berhasil dicatat oleh Gemini AI.',
-            parsedSummary: data.parsedSummary || `${data.transactions.length} transaksi tercatat`,
-            items: data.transactions,
+            botReply: data.botReply || 'Pesan diterima oleh asisten RWPU.',
+            parsedSummary: summary,
+            items,
             source: source === 'whatsapp-voice' ? 'whatsapp-voice' : 'web-ai',
             attachmentType: source === 'whatsapp-voice' ? 'voice' : undefined,
           });
-          onNotify(`${data.usedAi ? 'Gemini AI' : 'Parser'}: ${data.parsedSummary}`);
+          if (items.length > 0) {
+            onNotify(`${data.usedAi ? 'Gemini AI' : 'Parser'}: ${summary}`);
+          } else {
+            onNotify('Pesan dibalas (tidak dicatat sebagai transaksi).');
+          }
           return;
         }
       }
@@ -555,6 +567,19 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
       products,
       source === 'whatsapp-voice' ? 'whatsapp-voice' : 'whatsapp-text'
     );
+    if (!fallback.transaction) {
+      await persistParsedResult({
+        userText: text,
+        botReply: fallback.botReply,
+        parsedSummary: '',
+        items: [],
+        source: 'web-ai',
+        attachmentType: source === 'whatsapp-voice' ? 'voice' : undefined,
+      });
+      onNotify('Tidak dicatat (bukan transaksi / belum ada nominal).');
+      return;
+    }
+
     await persistParsedResult({
       userText: text,
       botReply: fallback.botReply,

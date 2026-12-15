@@ -226,23 +226,27 @@ export async function POST(request: Request): Promise<Response> {
       businessName: ctx.business_name,
     });
 
-    await callSupabaseRpc('bot_ingest_message', {
-      p_secret: secret,
-      p_channel: 'telegram',
-      p_external_id: chatId,
-      p_user_text: text || 'Mengirim foto struk belanja via Telegram',
-      p_bot_reply: parsed.botReply,
-      p_parsed_summary: parsed.parsedSummary,
-      p_attachment_type: attachmentType,
-      p_struk_title: strukTitle,
-      p_transactions: parsed.transactions,
-    });
+    if (parsed.transactions.length > 0) {
+      await callSupabaseRpc('bot_ingest_message', {
+        p_secret: secret,
+        p_channel: 'telegram',
+        p_external_id: chatId,
+        p_user_text: text || 'Mengirim foto struk belanja via Telegram',
+        p_bot_reply: parsed.botReply,
+        p_parsed_summary: parsed.parsedSummary,
+        p_attachment_type: attachmentType,
+        p_struk_title: strukTitle,
+        p_transactions: parsed.transactions,
+      });
 
-    await sendTelegramReply(
-      token,
-      chatId,
-      `✅ <b>${ctx.business_name}</b>\n${parsed.botReply}\n\n<i>${parsed.parsedSummary}</i>`
-    );
+      await sendTelegramReply(
+        token,
+        chatId,
+        `✅ <b>${ctx.business_name}</b>\n${parsed.botReply}\n\n<i>${parsed.parsedSummary}</i>`
+      );
+    } else {
+      await sendTelegramReply(token, chatId, parsed.botReply);
+    }
 
     return Response.json({ ok: true });
   } catch (error) {
