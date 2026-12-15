@@ -112,15 +112,15 @@ export async function POST(request: Request): Promise<Response> {
         token,
         chatId,
         `Halo <b>${displayName}</b>! 👋 Selamat datang di <b>Ronggo Warsito Pranoto Utomo (RWPU)</b>.\n\n` +
-          `Saat ini chat Anda terhubung ke usaha: <b>${ctx.business_name}</b> (Kode: <code>${ctx.link_code}</code>)\n\n` +
-          `<b>Cara pakai (langsung ketik atau kirim foto struk):</b>\n` +
-          `• <code>Jual 10 es kopi susu 180rb</code>\n` +
-          `• <code>Beli cabai 3kg 174rb &amp; bayar gas 22rb</code>\n` +
-          `• <code>Ambil kas buat bensin pribadi 40rb</code>\n` +
-          `• Kirim <b>foto struk belanja</b> asli untuk OCR otomatis\n\n` +
+          `Saat ini chat Anda terhubung ke toko: <b>${ctx.business_name}</b> (Kode: <code>${ctx.link_code}</code>)\n\n` +
+          `<b>Cara pakai (langsung ketik atau kirim foto nota asli):</b>\n` +
+          `• <code>Jual SSD NVMe 1TB 1,15jt</code>\n` +
+          `• <code>Kulakan RAM 16GB 2pcs 1,04jt &amp; bayar wifi 250rb</code>\n` +
+          `• <code>Ambil kas buat bensin pribadi 50rb</code>\n` +
+          `• Kirim <b>foto nota pembelian komponen PC/laptop asli</b> untuk OCR otomatis\n\n` +
           `<b>Perintah cepat:</b>\n` +
           `/ringkasan — Cek omzet &amp; laba hari ini\n` +
-          `/link KODE — Hubungkan ke akun UMKM Anda`
+          `/link KODE — Hubungkan ke akun toko Anda di rwpu-bi.vercel.app`
       );
       return Response.json({ ok: true });
     }
@@ -132,7 +132,7 @@ export async function POST(request: Request): Promise<Response> {
         await sendTelegramReply(
           token,
           chatId,
-          'Format salah. Ketik: <code>/link RWPU-DEMO</code> (ganti dengan kode usaha di aplikasi web Ronggo Warsito Pranoto Utomo).'
+          'Format salah. Ketik: <code>/link KODE_USAHA</code> (salin kode toko dari halaman web https://rwpu-bi.vercel.app setelah login).'
         );
         return Response.json({ ok: true });
       }
@@ -180,7 +180,7 @@ export async function POST(request: Request): Promise<Response> {
           `• Omzet: ${formatRp(sum.omzet_14d)}\n` +
           `• Laba Usaha: <b>${formatRp(sum.laba_14d)}</b>\n` +
           `• Kas Pribadi Tercampur: ${formatRp(sum.personal_14d)}\n` +
-          `• Stok Kritis: ${sum.critical_stocks} bahan baku`
+          `• Stok Kritis: ${sum.critical_stocks} item komponen`
       );
       return Response.json({ ok: true });
     }
@@ -212,7 +212,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendTelegramReply(
         token,
         chatId,
-        'Silakan kirim pesan transaksi (contoh: <code>Jual 5 geprek 90rb</code>) atau kirim foto struk belanja.'
+        'Silakan kirim pesan transaksi (contoh: <code>Jual SSD NVMe 1TB 1,15jt</code>) atau kirim foto nota pembelian komponen PC/laptop.'
       );
       return Response.json({ ok: true });
     }

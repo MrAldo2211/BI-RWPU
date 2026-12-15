@@ -26,7 +26,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [password, setPassword] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [ownerName, setOwnerName] = useState('');
-  const [category, setCategory] = useState('UMKM Kuliner Mikro (F&B)');
+  const [category, setCategory] = useState('Toko Komponen PC & Laptop');
   const [city, setCity] = useState('Surakarta');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,14 +45,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         const res = await onRegister({
           email,
           password,
-          businessName: businessName || 'Warung Berkah UMKM',
-          ownerName: ownerName || 'Pemilik Usaha',
+          businessName: businessName.trim() || 'Ronggo Tech Computer',
+          ownerName: ownerName.trim() || 'Pemilik Toko',
           category,
           city,
         });
         if (res.needsEmailConfirmation) {
           setInfoMsg(
-            'Pendaftaran berhasil! Silakan cek inbox email Anda untuk konfirmasi sebelum login.'
+            'Pendaftaran berhasil! Silakan cek inbox email Anda untuk konfirmasi sebelum masuk ke dashboard.'
           );
         } else {
           onClose();
@@ -67,7 +67,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/60 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-xl border border-[#E6E0D4] bg-white p-6 text-[#1C1917] shadow-xl">
+      <div className="w-full max-w-md rounded-xl border border-[#E6E0D4] bg-white p-6 text-[#1C1917] shadow-xl max-h-[95vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3.5 border-b border-[#EDE8DE]">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EDF5F0] text-[#1B4332]">
@@ -75,10 +75,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </span>
             <div>
               <h2 className="font-display text-lg font-semibold text-[#1C1917]">
-                {mode === 'login' ? 'Masuk ke Akun UMKM' : 'Daftarkan UMKM Baru'}
+                {mode === 'login' ? 'Masuk ke Akun Toko' : 'Buat Akun Usaha Baru'}
               </h2>
               <p className="text-[11px] text-[#78716C]">
-                Tersimpan aman di Supabase Cloud &amp; sinkronisasi langsung
+                Pembukuan terpisah aman di Supabase Cloud &amp; Telegram
               </p>
             </div>
           </div>
@@ -115,23 +115,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               mode === 'register' ? 'bg-white text-[#1C1917] shadow-2xs' : 'text-[#57534E]'
             }`}
           >
-            Daftar Baru
+            Buat Akun
           </button>
         </div>
+
+        {mode === 'register' && (
+          <div className="mt-3.5 rounded-lg border border-[#C5DDD0] bg-[#EDF5F0]/70 px-3 py-2 text-[11px] text-[#1B4332] leading-relaxed">
+            Akun baru mulai dari <strong>dashboard kosong</strong> agar siap dipakai scan nota asli
+            dan chat Telegram. Anda tetap bisa menekan tombol <em>&quot;Isi Contoh Data Toko PC&quot;</em> kapan saja.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {mode === 'register' && (
             <>
               <div>
                 <label className="block text-xs font-semibold text-[#44403C] mb-1">
-                  Nama Usaha / Warung
+                  Nama Toko / Usaha
                 </label>
                 <input
                   type="text"
                   required
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="Misal: Warung Bakso Pak Budi"
+                  placeholder="Misal: Ronggo Tech Computer"
                   className="w-full rounded-lg border border-[#D6CFC2] bg-[#FAF8F4]/50 px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
                 />
               </div>
@@ -145,7 +152,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
-                    placeholder="Pak Budi"
+                    placeholder="Andi Pratama"
                     className="w-full rounded-lg border border-[#D6CFC2] bg-[#FAF8F4]/50 px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
                   />
                 </div>
@@ -169,10 +176,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full rounded-lg border border-[#D6CFC2] bg-[#FAF8F4]/50 px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
                 >
-                  <option>UMKM Kuliner Mikro (F&amp;B)</option>
-                  <option>Toko Kelontong &amp; Ritel</option>
-                  <option>Kedai Kopi &amp; Minuman</option>
-                  <option>Jasa / Laundry / Bengkel</option>
+                  <option>Toko Komponen PC &amp; Laptop</option>
+                  <option>Jasa Rakit PC &amp; Service Komputer</option>
+                  <option>Toko Aksesoris &amp; Gadget</option>
+                  <option>Toko Ritel &amp; UMKM Lainnya</option>
                 </select>
               </div>
             </>
@@ -185,7 +192,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@umkm.id"
+              placeholder="nama@tokokomputer.id"
               className="w-full rounded-lg border border-[#D6CFC2] bg-[#FAF8F4]/50 px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
             />
           </div>
@@ -223,7 +230,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2.5 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] disabled:opacity-60 transition"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === 'login' ? 'Masuk ke Dashboard' : 'Buat Akun & Mulai Catat'}
+            {mode === 'login' ? 'Masuk ke Dashboard' : 'Buat Akun & Buka Dashboard'}
           </button>
         </form>
       </div>

@@ -10,7 +10,7 @@ import {
   Receipt,
   Send,
 } from 'lucide-react';
-import { QUICK_WA_PROMPTS, RECEIPT_PRESETS } from '../data/simulationData';
+import { QUICK_CHAT_PROMPTS, RECEIPT_PRESETS } from '../data/simulationData';
 import { AppTab, ChatMessage, ReceiptPreset, Transaction } from '../types';
 import { KpiSummary } from '../utils/biEngine';
 import { formatRupiah } from '../utils/format';
@@ -20,7 +20,7 @@ interface WhatsAppSimulatorProps {
   kpis: KpiSummary;
   latestTransaction?: Transaction;
   isAiProcessing: boolean;
-  onSendMessage: (text: string, source?: 'whatsapp-text' | 'whatsapp-voice' | 'web-ai') => void;
+  onSendMessage: (text: string, attachmentType?: 'voice') => void;
   onUploadReceiptPhoto: (file: File) => void;
   onSendReceipt: (receipt: ReceiptPreset) => void;
   onNavigate: (tab: AppTab) => void;
@@ -50,14 +50,14 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
     e.preventDefault();
     const trimmed = input.trim();
     if (!trimmed || isAiProcessing) return;
-    onSendMessage(trimmed, 'web-ai');
+    onSendMessage(trimmed);
     setInput('');
   };
 
   const handleVoiceDemo = () => {
     if (isAiProcessing) return;
-    const sampleVoice = 'Jual 12 es kopi susu gula aren 216rb dan beli es batu 15rb';
-    onSendMessage(sampleVoice, 'whatsapp-voice');
+    const sampleVoice = 'Jual 1 SSD NVMe 1TB 1,15jt dan beli bubble wrap 35rb';
+    onSendMessage(sampleVoice, 'voice');
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -126,7 +126,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
                       <div className="mb-1.5 flex items-center gap-2 rounded-lg bg-[#F3EFE7] px-2.5 py-1.5 border border-[#E6E0D4]">
                         <Receipt className="h-4 w-4 text-[#1B4332] shrink-0" />
                         <span className="font-semibold text-[#44403C] text-[11px] truncate">
-                          {msg.strukTitle ?? 'Foto Struk Belanja.jpg'}
+                          {msg.strukTitle ?? 'Foto Nota Belanja.jpg'}
                         </span>
                       </div>
                     )}
@@ -160,7 +160,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               <div className="flex justify-start">
                 <div className="rounded-2xl bg-white border border-[#E6E0D4] px-3.5 py-2 text-xs text-[#57534E] inline-flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1B4332]" />
-                  <span>Memproses catatan transaksi...</span>
+                  <span>Memproses catatan atau nota transaksi...</span>
                 </div>
               </div>
             )}
@@ -184,7 +184,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isAiProcessing}
-              title="Upload / Foto Struk Belanja Asli"
+              title="Upload / Foto Nota Pembelian Part PC Asli"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white border border-[#D6CFC2] text-[#1B4332] hover:bg-[#FAF8F4] transition disabled:opacity-50"
             >
               <Camera className="h-4 w-4" />
@@ -203,7 +203,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isAiProcessing}
-              placeholder='Ketik bebas: "Jual 5 geprek..."'
+              placeholder='Ketik santai: "Laku SSD 1TB 1,15jt..."'
               className="flex-1 rounded-full bg-white border border-[#D6CFC2] px-4 py-2 text-xs text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:ring-2 focus:ring-[#1B4332] disabled:opacity-60"
             />
             <button
@@ -218,7 +218,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
         </div>
       </div>
 
-      {/* Right: AI Scanner + Demo Controls + Live Sync */}
+      {/* Right: AI Scanner + Quick Input + Live Sync */}
       <div className="xl:col-span-7 space-y-5">
         {/* Live Sync Status */}
         <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
@@ -228,7 +228,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
                 Ringkasan Langsung &amp; Sinkronisasi
               </h2>
               <p className="text-xs text-[#78716C]">
-                Input dari Web, foto struk asli, maupun Bot Telegram otomatis memperbarui angka ini
+                Input dari Web, foto nota part PC asli, maupun Bot Telegram otomatis memperbarui angka ini
               </p>
             </div>
             <button
@@ -289,10 +289,10 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               </span>
               <div>
                 <h3 className="text-sm font-bold text-[#1C1917]">
-                  Scan Foto Struk Belanja Asli (Vision OCR)
+                  Scan Foto Nota Pembelian Part PC Asli (Vision OCR)
                 </h3>
                 <p className="mt-0.5 text-xs text-[#57534E]">
-                  Unggah foto nota pasar, minimarket, atau bon tulis tangan untuk membaca nominal dan menambah catatan otomatis.
+                  Unggah foto nota toko komputer, invoice distributor komponen PC/laptop, atau bon belanja — Gemini AI membaca item &amp; grand total otomatis.
                 </p>
               </div>
             </div>
@@ -307,27 +307,27 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               ) : (
                 <Camera className="h-4 w-4" />
               )}
-              Pilih / Foto Struk
+              Pilih / Foto Nota
             </button>
           </div>
           {previewUrl && (
             <div className="mt-3 flex items-center gap-3 rounded-lg bg-white p-2.5 border border-[#E6E0D4]">
               <img
                 src={previewUrl}
-                alt="Pratinjau struk terakhir"
+                alt="Pratinjau nota terakhir"
                 className="h-14 w-14 rounded-md object-cover border border-[#E6E0D4]"
               />
               <span className="text-xs text-[#57534E]">
-                Foto struk terakhir berhasil diproses ke buku kas.
+                Foto nota terakhir telah dikirim untuk dipindai ke buku kas.
               </span>
             </div>
           )}
         </div>
 
-        {/* 1-Click Quick Demo Prompts */}
+        {/* 1-Click Quick Test Prompts */}
         <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
           <h3 className="text-sm font-bold text-[#1C1917] mb-3">
-            Contoh Uji Input Cepat (Multi-Transaksi &amp; Bahasa Sehari-hari)
+            Contoh Uji Input Cepat (Toko Komponen PC &amp; Bahasa Sehari-hari)
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
@@ -335,29 +335,28 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               disabled={isAiProcessing}
               onClick={() =>
                 onSendMessage(
-                  'Tadi laku 6 geprek ori 108rb sama 4 kopi susu 72rb, terus beli gas 22rb sama ambil buat bensin pribadi 30rb',
-                  'web-ai'
+                  'Tadi laku 1 SSD NVMe 1TB 1,15jt sama jasa rakit PC 350rb, terus beli bubble wrap 35rb sama ambil buat bensin pribadi 50rb'
                 )
               }
               className="sm:col-span-2 flex items-center justify-between rounded-lg border border-[#C5DDD0] bg-[#EDF5F0]/70 px-3.5 py-2.5 text-left hover:bg-[#EDF5F0] transition disabled:opacity-50"
             >
               <div className="min-w-0 pr-2">
                 <p className="text-xs font-bold text-[#1B4332]">
-                  Uji Kalimat Gabungan Kompleks (Pecah 3 Transaksi Sekaligus)
+                  Uji Kalimat Gabungan Kompleks (Pecah Multi-Transaksi Sekaligus)
                 </p>
                 <p className="text-[11px] text-[#44403C] truncate">
-                  &quot;Tadi laku 6 geprek ori 108rb sama 4 kopi susu 72rb, terus beli gas 22rb sama ambil buat bensin pribadi 30rb&quot;
+                  &quot;Tadi laku 1 SSD NVMe 1TB 1,15jt sama jasa rakit PC 350rb, terus beli bubble wrap 35rb sama ambil buat bensin pribadi 50rb&quot;
                 </p>
               </div>
               <span className="shrink-0 text-[11px] font-semibold text-[#1B4332]">Kirim →</span>
             </button>
 
-            {QUICK_WA_PROMPTS.slice(0, 4).map((item) => (
+            {QUICK_CHAT_PROMPTS.slice(0, 4).map((item) => (
               <button
                 key={item.text}
                 type="button"
                 disabled={isAiProcessing}
-                onClick={() => onSendMessage(item.text, 'web-ai')}
+                onClick={() => onSendMessage(item.text)}
                 className="flex items-center justify-between rounded-lg border border-[#E6E0D4] bg-[#FAF8F4] px-3.5 py-2.5 text-left hover:border-[#1B4332] hover:bg-white transition group disabled:opacity-50"
               >
                 <div className="min-w-0 pr-2">
@@ -374,11 +373,11 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
           </div>
         </div>
 
-        {/* Preset Simulated Thermal Receipt */}
+        {/* Preset Simulated Invoice */}
         <div className="rounded-xl border border-[#E6E0D4] bg-white p-5">
           <div className="flex items-center justify-between gap-2 mb-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#78716C]">
-              Cadangan Demo Cepat (Preset Struk Simulasi)
+              Cadangan Uji Cepat (Contoh Preset Nota Part PC)
             </h3>
             <div className="flex gap-1.5">
               {RECEIPT_PRESETS.map((preset) => (
@@ -392,7 +391,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
                       : 'bg-[#F3EFE7] text-[#57534E] hover:bg-[#EAE4D8]'
                   }`}
                 >
-                  {preset.id === 'struk-pasar' ? 'Struk Pasar' : 'Struk Kemasan'}
+                  {preset.id === 'nota-part-pc' ? 'Nota Distributor PC' : 'Nota Packing'}
                 </button>
               ))}
             </div>
@@ -413,7 +412,7 @@ export const WhatsAppSimulator: React.FC<WhatsAppSimulatorProps> = ({
               onClick={() => onSendReceipt(activeReceipt)}
               className="shrink-0 rounded-lg bg-[#1C1917] px-4 py-2.5 text-xs font-semibold text-[#FAF8F4] hover:bg-[#292524] transition"
             >
-              Kirim Struk Simulasi
+              Kirim Contoh Nota
             </button>
           </div>
         </div>

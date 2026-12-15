@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import {
   BUSINESS_PROFILE,
   createInitialTransactions,
@@ -19,7 +19,22 @@ import {
 import { formatRupiah, getCurrentTimeHm, getTodayIso } from '../utils/format';
 import { parseWhatsAppMessage } from '../utils/waParser';
 
-export const DEMO_BUSINESS_UUID = '00000000-0000-4000-8000-000000000001';
+const EMPTY_BUSINESS: BusinessProfile = {
+  ...BUSINESS_PROFILE,
+  name: 'Toko Baru RWPU',
+  ownerName: 'Pemilik Toko',
+  linkCode: '',
+  isDemo: false,
+};
+
+function generateLinkCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suffix = '';
+  for (let i = 0; i < 5; i += 1) {
+    suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `RWPU-${suffix}`;
+}
 
 interface ParsedApiItem {
   type: 'pemasukan' | 'pengeluaran';
@@ -78,106 +93,185 @@ async function compressImageToBase64(file: File): Promise<{ base64: string; mime
   });
 }
 
+function buildWelcomeMessage(ownerName: string, businessName: string, linkCode: string): string {
+  return `Selamat datang ${ownerName}! Toko "${businessName}" sudah aktif dengan pembukuan bersih. Hubungkan Bot Telegram dengan mengetik /link ${linkCode}, lalu langsung kirim foto nota pembelian part PC asli atau ketik transaksi harian Anda.`;
+}
+
 export function useRwpuStore(onNotify: (msg: string) => void) {
   const [session, setSession] = useState<Session | null>(null);
-  const [business, setBusiness] = useState<BusinessProfile>({
-    ...BUSINESS_PROFILE,
-    id: DEMO_BUSINESS_UUID,
-    linkCode: 'RWPU-DEMO',
-    isDemo: true,
-  });
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [stocks, setStocks] = useState<StockItem[]>(INITIAL_STOCKS);
-  const [transactions, setTransactions] = useState<Transaction[]>(createInitialTransactions);
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
+  const [authReady, setAuthReady] = useState<boolean>(!isSupabaseConfigured);
+  const [business, setBusiness] = useState<BusinessProfile>(EMPTY_BUSINESS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [stocks, setStocks] = useState<StockItem[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingCloud, setLoadingCloud] = useState<boolean>(isSupabaseConfigured);
   const [realtimeConnected, setRealtimeConnected] = useState<boolean>(false);
   const [isAiProcessing, setIsAiProcessing] = useState<boolean>(false);
+  const [isSeedingData, setIsSeedingData] = useState<boolean>(false);
 
-  const loadBusinessWorkspace = useCallback(async (targetUserId?: string | null) => {
-    if (!supabase) {
-      setLoadingCloud(false);
-      return;
-    }
+  const ensureUserBusiness = useCallback(
+    async (
+      user: User,
+      overrides?: {
+        businessName?: string;
+        ownerName?: string;
+        category?: string;
+        city?: string;
+      }
+    ): Promise<Record<string, unknown> | null> => {
+      if (!supabase) return null;
 
-    setLoadingCloud(true);
-    try {
-      let bizRow: Record<string, unknown> | null = null;
+      const { data: existing } = await supabase
+        .from('businesses')
+        .select('*')
+        .eq('owner_id', user.id)
+        .limit(1)
+        .maybeSingle();
 
-      if (targetUserId) {
+      if (existing) {
+        return existing as Record<string, unknown>;
+      }
+
+      const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+      const businessName =
+        overrides?.businessName?.trim() ||
+        (typeof meta.business_name === 'string' && meta.business_name.trim()) ||
+        'Toko Komputer Saya';
+      const ownerName =
+        overrides?.ownerName?.trim() ||
+        (typeof meta.owner_name === 'string' && meta.owner_name.trim()) ||
+        user.email?.split('@')[0] ||
+        'Pemilik Toko';
+      const category =
+        overrides?.category?.trim() ||
+        (typeof meta.category === 'string' && meta.category.trim()) ||
+        'Toko Komponen PC & Laptop';
+      const city =
+        overrides?.city?.trim() ||
+        (typeof meta.city === 'string' && meta.city.trim()) ||
+        'Indonesia';
+      const linkCode = generateLinkCode();
+
+      const { data: created, error: insertErr } = await supabase
+        .from('businesses')
+        .insert({
+          owner_id: user.id,
+          name: businessName,
+          owner_name: ownerName,
+          category,
+          city,
+          outlets: 1,
+          employees: 2,
+          whatsapp_number: '',
+          plan: 'Paket Juragan (Rp29.000/bln)',
+          link_code: linkCode,
+          is_demo: false,
+        })
+        .select()
+        .single();
+
+      if (insertErr || !created) {
+        throw new Error(insertErr?.message || 'Gagal membuat profil toko di database.');
+      }
+
+      await supabase.from('chat_messages').insert({
+        business_id: created.id,
+        channel: 'web',
+        sender: 'bot',
+        text: buildWelcomeMessage(ownerName, businessName, linkCode),
+        timestamp_label: getCurrentTimeHm(),
+      });
+
+      return created as Record<string, unknown>;
+    },
+    []
+  );
+
+  const loadBusinessWorkspace = useCallback(
+    async (targetUserId?: string | null, userObj?: User | null) => {
+      if (!supabase || !targetUserId) {
+        setBusiness(EMPTY_BUSINESS);
+        setProducts([]);
+        setStocks([]);
+        setTransactions([]);
+        setMessages([]);
+        setLoadingCloud(false);
+        return;
+      }
+
+      setLoadingCloud(true);
+      try {
+        let bizRow: Record<string, unknown> | null = null;
+
         const { data } = await supabase
           .from('businesses')
           .select('*')
           .eq('owner_id', targetUserId)
           .limit(1)
           .maybeSingle();
-        if (data) bizRow = data as Record<string, unknown>;
-      }
 
-      if (!bizRow) {
-        const { data } = await supabase
-          .from('businesses')
-          .select('*')
-          .eq('id', DEMO_BUSINESS_UUID)
-          .maybeSingle();
-        if (data) bizRow = data as Record<string, unknown>;
-      }
+        if (data) {
+          bizRow = data as Record<string, unknown>;
+        } else if (userObj) {
+          bizRow = await ensureUserBusiness(userObj);
+        }
 
-      if (!bizRow) {
-        setLoadingCloud(false);
-        return;
-      }
+        if (!bizRow) {
+          setBusiness(EMPTY_BUSINESS);
+          setProducts([]);
+          setStocks([]);
+          setTransactions([]);
+          setMessages([]);
+          return;
+        }
 
-      const bizId = String(bizRow.id);
-      setBusiness({
-        id: bizId,
-        name: String(bizRow.name),
-        ownerName: String(bizRow.owner_name),
-        category: String(bizRow.category),
-        city: String(bizRow.city),
-        outlets: Number(bizRow.outlets ?? 1),
-        employees: Number(bizRow.employees ?? 2),
-        whatsappNumber: String(bizRow.whatsapp_number ?? ''),
-        plan: String(bizRow.plan ?? 'Paket Juragan (Rp29.000/bln)'),
-        linkCode: String(bizRow.link_code ?? 'RWPU-DEMO'),
-        isDemo: Boolean(bizRow.is_demo),
-      });
+        const bizId = String(bizRow.id);
+        setBusiness({
+          id: bizId,
+          name: String(bizRow.name),
+          ownerName: String(bizRow.owner_name),
+          category: String(bizRow.category),
+          city: String(bizRow.city),
+          outlets: Number(bizRow.outlets ?? 1),
+          employees: Number(bizRow.employees ?? 2),
+          plan: String(bizRow.plan ?? 'Paket Juragan (Rp29.000/bln)'),
+          linkCode: String(bizRow.link_code ?? ''),
+          isDemo: false,
+        });
 
-      const [prodRes, stockRes, txRes, msgRes] = await Promise.all([
-        supabase.from('products').select('*').eq('business_id', bizId).order('created_at', { ascending: true }),
-        supabase.from('stocks').select('*').eq('business_id', bizId).order('created_at', { ascending: true }),
-        supabase
-          .from('transactions')
-          .select('*')
-          .eq('business_id', bizId)
-          .order('tx_date', { ascending: false })
-          .order('tx_time', { ascending: false })
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('chat_messages')
-          .select('*')
-          .eq('business_id', bizId)
-          .order('created_at', { ascending: true }),
-      ]);
+        const [prodRes, stockRes, txRes, msgRes] = await Promise.all([
+          supabase.from('products').select('*').eq('business_id', bizId).order('created_at', { ascending: true }),
+          supabase.from('stocks').select('*').eq('business_id', bizId).order('created_at', { ascending: true }),
+          supabase
+            .from('transactions')
+            .select('*')
+            .eq('business_id', bizId)
+            .order('tx_date', { ascending: false })
+            .order('tx_time', { ascending: false })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('chat_messages')
+            .select('*')
+            .eq('business_id', bizId)
+            .order('created_at', { ascending: true }),
+        ]);
 
-      if (prodRes.data) {
         setProducts(
-          prodRes.data.map((p: Record<string, unknown>) => ({
+          (prodRes.data ?? []).map((p: Record<string, unknown>) => ({
             id: String(p.id),
             slug: String(p.slug),
             name: String(p.name),
-            category: (p.category as Product['category']) || 'Makanan',
+            category: (p.category as Product['category']) || 'Komponen PC',
             sellingPrice: Number(p.selling_price),
             hpp: Number(p.hpp),
             stockSlug: p.stock_slug ? String(p.stock_slug) : undefined,
             notes: p.notes ? String(p.notes) : undefined,
           }))
         );
-      }
 
-      if (stockRes.data) {
         setStocks(
-          stockRes.data.map((s: Record<string, unknown>) => ({
+          (stockRes.data ?? []).map((s: Record<string, unknown>) => ({
             id: String(s.id),
             slug: String(s.slug),
             name: String(s.name),
@@ -189,11 +283,9 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
             lastPriceChangePct: Number(s.last_price_change_pct ?? 0),
           }))
         );
-      }
 
-      if (txRes.data) {
         setTransactions(
-          txRes.data.map((t: Record<string, unknown>) => ({
+          (txRes.data ?? []).map((t: Record<string, unknown>) => ({
             id: String(t.id),
             date: String(t.tx_date),
             time: String(t.tx_time),
@@ -207,13 +299,11 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
             isPersonalLeak: Boolean(t.is_personal_leak),
           }))
         );
-      }
 
-      if (msgRes.data) {
         setMessages(
-          msgRes.data.map((m: Record<string, unknown>) => ({
+          (msgRes.data ?? []).map((m: Record<string, unknown>) => ({
             id: String(m.id),
-            channel: (m.channel as ChatMessage['channel']) || 'web',
+            channel: m.channel === 'telegram' ? 'telegram' : 'web',
             sender: (m.sender as ChatMessage['sender']) || 'bot',
             text: String(m.text),
             timestamp: String(m.timestamp_label),
@@ -224,31 +314,36 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
             parsedSummary: m.parsed_summary ? String(m.parsed_summary) : undefined,
           }))
         );
+      } catch (err) {
+        console.error('loadBusinessWorkspace error:', err);
+        onNotify(err instanceof Error ? err.message : 'Gagal memuat workspace toko.');
+      } finally {
+        setLoadingCloud(false);
       }
-    } catch (err) {
-      console.error('loadBusinessWorkspace error:', err);
-    } finally {
-      setLoadingCloud(false);
-    }
-  }, []);
+    },
+    [ensureUserBusiness, onNotify]
+  );
 
   // Auth listener
   useEffect(() => {
     if (!supabase) {
+      setAuthReady(true);
       setLoadingCloud(false);
       return;
     }
 
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
-      loadBusinessWorkspace(data.session?.user?.id ?? null);
+      setAuthReady(true);
+      loadBusinessWorkspace(data.session?.user?.id ?? null, data.session?.user ?? null);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
-      loadBusinessWorkspace(nextSession?.user?.id ?? null);
+      setAuthReady(true);
+      loadBusinessWorkspace(nextSession?.user?.id ?? null, nextSession?.user ?? null);
     });
 
     return () => subscription.unsubscribe();
@@ -256,7 +351,10 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
 
   // Supabase Realtime subscription
   useEffect(() => {
-    if (!supabase || !business.id) return;
+    if (!supabase || !business.id || !session) {
+      setRealtimeConnected(false);
+      return;
+    }
     const bizId = business.id;
 
     const channel = supabase
@@ -282,9 +380,9 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
           setTransactions((prev) =>
             prev.some((t) => t.id === mapped.id) ? prev : [mapped, ...prev]
           );
-          if (mapped.source.startsWith('telegram') || mapped.source.startsWith('whatsapp')) {
+          if (mapped.source.startsWith('telegram')) {
             onNotify(
-              `Masuk Real-Time dari ${mapped.source.startsWith('telegram') ? 'Telegram' : 'WhatsApp'}: ${mapped.description} (${formatRupiah(mapped.amount)})`
+              `Masuk Real-Time dari Telegram: ${mapped.description} (${formatRupiah(mapped.amount)})`
             );
           }
         }
@@ -296,7 +394,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
           const row = payload.new as Record<string, unknown>;
           const mapped: ChatMessage = {
             id: String(row.id),
-            channel: (row.channel as ChatMessage['channel']) || 'web',
+            channel: row.channel === 'telegram' ? 'telegram' : 'web',
             sender: (row.sender as ChatMessage['sender']) || 'bot',
             text: String(row.text),
             timestamp: String(row.timestamp_label),
@@ -344,7 +442,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
     return () => {
       supabase?.removeChannel(channel);
     };
-  }, [business.id, onNotify]);
+  }, [business.id, session, onNotify]);
 
   const persistParsedResult = async (params: {
     userText: string;
@@ -357,7 +455,8 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
   }) => {
     const nowDate = getTodayIso();
     const nowTime = getCurrentTimeHm();
-    const bizId = business.id || DEMO_BUSINESS_UUID;
+    const bizId = business.id;
+    if (!bizId) return;
 
     if (supabase) {
       const { data: msgRows } = await supabase
@@ -458,10 +557,10 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
           if (!st) continue;
           const delta =
             item.type === 'pemasukan'
-              ? -((item.qty ?? 1) * 0.08)
+              ? -(item.qty ?? 1)
               : Number(item.stock_delta || 0);
           if (delta === 0) continue;
-          const nextVal = Math.max(0.1, Number((st.currentStock + delta).toFixed(2)));
+          const nextVal = Math.max(0, Number((st.currentStock + delta).toFixed(2)));
           await supabase.from('stocks').update({ current_stock: nextVal }).eq('id', st.id);
         }
       }
@@ -507,7 +606,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
 
   const sendWebChatMessage = async (
     text: string,
-    source: 'whatsapp-text' | 'whatsapp-voice' | 'web-ai' = 'web-ai'
+    attachmentType?: 'voice'
   ) => {
     setIsAiProcessing(true);
     try {
@@ -545,8 +644,8 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
             botReply: data.botReply || 'Pesan diterima oleh asisten RWPU.',
             parsedSummary: summary,
             items,
-            source: source === 'whatsapp-voice' ? 'whatsapp-voice' : 'web-ai',
-            attachmentType: source === 'whatsapp-voice' ? 'voice' : undefined,
+            source: 'web-ai',
+            attachmentType,
           });
           if (items.length > 0) {
             onNotify(`${data.usedAi ? 'Gemini AI' : 'Parser'}: ${summary}`);
@@ -562,11 +661,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
       setIsAiProcessing(false);
     }
 
-    const fallback = parseWhatsAppMessage(
-      text,
-      products,
-      source === 'whatsapp-voice' ? 'whatsapp-voice' : 'whatsapp-text'
-    );
+    const fallback = parseWhatsAppMessage(text, products, 'web-ai');
     if (!fallback.transaction) {
       await persistParsedResult({
         userText: text,
@@ -574,7 +669,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
         parsedSummary: '',
         items: [],
         source: 'web-ai',
-        attachmentType: source === 'whatsapp-voice' ? 'voice' : undefined,
+        attachmentType,
       });
       onNotify('Tidak dicatat (bukan transaksi / belum ada nominal).');
       return;
@@ -598,7 +693,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
         },
       ],
       source: 'web-ai',
-      attachmentType: source === 'whatsapp-voice' ? 'voice' : undefined,
+      attachmentType,
     });
     onNotify(fallback.parsedSummary);
   };
@@ -611,7 +706,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: caption || `Scan foto struk belanja (${file.name})`,
+          text: caption || `Scan foto nota pembelian asli (${file.name})`,
           imageBase64: base64,
           mimeType,
           businessName: business.name,
@@ -631,25 +726,25 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
         }),
       });
 
-      if (!res.ok) throw new Error('Gagal memindai foto struk');
+      if (!res.ok) throw new Error('Gagal memindai foto nota');
       const data = (await res.json()) as AiParseApiResponse;
       if (!data.transactions || data.transactions.length === 0) {
-        throw new Error('Struk tidak terbaca');
+        throw new Error(data.botReply || 'Nota tidak terbaca atau nominal tidak ditemukan.');
       }
 
       await persistParsedResult({
-        userText: caption || `Mengirim foto struk asli: ${file.name}`,
-        botReply: data.botReply || 'Foto struk berhasil dipindai oleh Gemini Vision AI.',
-        parsedSummary: data.parsedSummary || 'OCR Struk Asli berhasil',
+        userText: caption || `Mengirim foto nota asli: ${file.name}`,
+        botReply: data.botReply || 'Foto nota berhasil dipindai oleh Gemini Vision AI.',
+        parsedSummary: data.parsedSummary || 'OCR Nota Asli berhasil',
         items: data.transactions,
         source: 'web-struk',
         attachmentType: 'struk',
         strukTitle: file.name,
       });
-      onNotify(`Scan Struk AI berhasil: ${data.parsedSummary}`);
+      onNotify(`Scan Nota AI berhasil: ${data.parsedSummary}`);
     } catch (err) {
       onNotify(
-        err instanceof Error ? err.message : 'Gagal membaca foto struk. Coba foto yang lebih jelas.'
+        err instanceof Error ? err.message : 'Gagal membaca foto nota. Coba foto yang lebih jelas.'
       );
     } finally {
       setIsAiProcessing(false);
@@ -659,8 +754,8 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
   const sendPresetReceipt = async (receipt: ReceiptPreset) => {
     const linkedStock = stocks.find((s) => s.slug === receipt.stockId || s.id === receipt.stockId);
     await persistParsedResult({
-      userText: `Mengirim foto ${receipt.title} — Total ${formatRupiah(receipt.total)}`,
-      botReply: `OCR Struk berhasil! ${receipt.items.length} item dari ${receipt.merchant} senilai ${formatRupiah(receipt.total)} masuk kategori ${receipt.category} & saldo stok diperbarui.`,
+      userText: `Mengirim contoh ${receipt.title} — Total ${formatRupiah(receipt.total)}`,
+      botReply: `OCR Nota berhasil! ${receipt.items.length} item dari ${receipt.merchant} senilai ${formatRupiah(receipt.total)} masuk kategori ${receipt.category} & saldo stok diperbarui.`,
       parsedSummary: `PENGELUARAN • ${receipt.category} • ${formatRupiah(receipt.total)}`,
       items: [
         {
@@ -675,11 +770,11 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
           stock_delta: receipt.stockAddAmount ?? 0,
         },
       ],
-      source: 'whatsapp-struk',
+      source: 'web-struk',
       attachmentType: 'struk',
       strukTitle: `${receipt.title}.jpg`,
     });
-    onNotify(`Foto struk dipindai: ${formatRupiah(receipt.total)}`);
+    onNotify(`Nota dipindai: ${formatRupiah(receipt.total)}`);
   };
 
   const updateProductPriceHpp = async (
@@ -709,7 +804,8 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
     notes?: string;
   }) => {
     const slug = `prod-${Date.now()}`;
-    const bizId = business.id || DEMO_BUSINESS_UUID;
+    const bizId = business.id;
+    if (!bizId) return;
 
     if (supabase) {
       const { data, error } = await supabase
@@ -744,12 +840,9 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
         ]);
       }
     } else {
-      setProducts((prev) => [
-        ...prev,
-        { id: slug, slug, ...input },
-      ]);
+      setProducts((prev) => [...prev, { id: slug, slug, ...input }]);
     }
-    onNotify(`Menu "${input.name}" berhasil ditambahkan.`);
+    onNotify(`Produk "${input.name}" berhasil ditambahkan.`);
   };
 
   const restockItem = async (
@@ -760,7 +853,8 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
   ) => {
     const target = stocks.find((s) => s.id === stockId);
     const nextQty = target ? Number((target.currentStock + addQty).toFixed(2)) : addQty;
-    const bizId = business.id || DEMO_BUSINESS_UUID;
+    const bizId = business.id;
+    if (!bizId) return;
 
     setStocks((prev) =>
       prev.map((s) => (s.id === stockId ? { ...s, currentStock: nextQty } : s))
@@ -775,7 +869,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
           tx_date: getTodayIso(),
           tx_time: getCurrentTimeHm(),
           type: 'pengeluaran',
-          category: 'Bahan Baku',
+          category: 'Kulakan Komponen',
           description: `Restock ${itemName} (+${addQty})`,
           amount: cost,
           source: 'manual',
@@ -791,7 +885,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
             date: String(data.tx_date),
             time: String(data.tx_time),
             type: 'pengeluaran',
-            category: 'Bahan Baku',
+            category: 'Kulakan Komponen',
             description: String(data.description),
             amount: Number(data.amount),
             source: 'manual',
@@ -803,19 +897,123 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
     onNotify(`Restock ${itemName} dicatat (${formatRupiah(cost)}).`);
   };
 
-  const resetDemoData = async () => {
-    if (supabase && business.isDemo) {
-      setLoadingCloud(true);
-      await supabase.rpc('seed_demo_business');
-      await loadBusinessWorkspace(null);
-      onNotify('Data simulasi cloud direset ke kondisi awal demo.');
-      return;
+  const seedSamplePcStoreData = async () => {
+    if (!supabase || !business.id || !session?.user?.id) return;
+    setIsSeedingData(true);
+    const bizId = business.id;
+
+    try {
+      await Promise.all([
+        supabase.from('transactions').delete().eq('business_id', bizId),
+        supabase.from('chat_messages').delete().eq('business_id', bizId),
+        supabase.from('products').delete().eq('business_id', bizId),
+        supabase.from('stocks').delete().eq('business_id', bizId),
+      ]);
+
+      const { error: stkErr } = await supabase.from('stocks').insert(
+        INITIAL_STOCKS.map((s) => ({
+          business_id: bizId,
+          slug: s.id,
+          name: s.name,
+          unit: s.unit,
+          current_stock: s.currentStock,
+          daily_usage: s.dailyUsage,
+          min_threshold: s.minThreshold,
+          unit_cost: s.unitCost,
+          last_price_change_pct: s.lastPriceChangePct,
+        }))
+      );
+      if (stkErr) throw stkErr;
+
+      const { data: insertedProds, error: prodErr } = await supabase
+        .from('products')
+        .insert(
+          INITIAL_PRODUCTS.map((p) => ({
+            business_id: bizId,
+            slug: p.id,
+            name: p.name,
+            category: p.category,
+            selling_price: p.sellingPrice,
+            hpp: p.hpp,
+            stock_slug: p.stockItemId ?? null,
+            notes: p.notes ?? null,
+          }))
+        )
+        .select('id, slug');
+      if (prodErr) throw prodErr;
+
+      const prodIdBySlug = new Map<string, string>();
+      for (const row of insertedProds ?? []) {
+        prodIdBySlug.set(String(row.slug), String(row.id));
+      }
+
+      const sampleTxs = createInitialTransactions();
+      const { error: txErr } = await supabase.from('transactions').insert(
+        sampleTxs.map((tx) => ({
+          business_id: bizId,
+          tx_date: tx.date,
+          tx_time: tx.time,
+          type: tx.type,
+          category: tx.category,
+          description: tx.description,
+          amount: tx.amount,
+          product_id: tx.productId ? prodIdBySlug.get(tx.productId) ?? null : null,
+          qty: tx.qty ?? null,
+          source: tx.source,
+          is_personal_leak: Boolean(tx.isPersonalLeak),
+        }))
+      );
+      if (txErr) throw txErr;
+
+      const { error: msgErr } = await supabase.from('chat_messages').insert(
+        INITIAL_CHAT_MESSAGES.map((m) => ({
+          business_id: bizId,
+          channel: m.channel ?? 'web',
+          sender: m.sender,
+          text: m.text,
+          timestamp_label: m.timestamp,
+          parsed_summary: m.parsedSummary ?? null,
+        }))
+      );
+      if (msgErr) throw msgErr;
+
+      await loadBusinessWorkspace(session.user.id, session.user);
+      onNotify('Contoh data Toko PC & Laptop 14 hari berhasil dimuat!');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Gagal memuat contoh data toko.');
+    } finally {
+      setIsSeedingData(false);
     }
-    setTransactions(createInitialTransactions());
-    setProducts(INITIAL_PRODUCTS);
-    setStocks(INITIAL_STOCKS);
-    setMessages(INITIAL_CHAT_MESSAGES);
-    onNotify('Data simulasi lokal direset.');
+  };
+
+  const clearBusinessData = async () => {
+    if (!supabase || !business.id || !session?.user?.id) return;
+    setIsSeedingData(true);
+    const bizId = business.id;
+
+    try {
+      await Promise.all([
+        supabase.from('transactions').delete().eq('business_id', bizId),
+        supabase.from('chat_messages').delete().eq('business_id', bizId),
+        supabase.from('products').delete().eq('business_id', bizId),
+        supabase.from('stocks').delete().eq('business_id', bizId),
+      ]);
+
+      await supabase.from('chat_messages').insert({
+        business_id: bizId,
+        channel: 'web',
+        sender: 'bot',
+        text: buildWelcomeMessage(business.ownerName, business.name, business.linkCode || ''),
+        timestamp_label: getCurrentTimeHm(),
+      });
+
+      await loadBusinessWorkspace(session.user.id, session.user);
+      onNotify('Semua data usaha berhasil dikosongkan.');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Gagal mengosongkan data usaha.');
+    } finally {
+      setIsSeedingData(false);
+    }
   };
 
   const signInWithEmail = async (email: string, password: string) => {
@@ -837,34 +1035,42 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
     const { data, error } = await supabase.auth.signUp({
       email: params.email,
       password: params.password,
+      options: {
+        data: {
+          business_name: params.businessName,
+          owner_name: params.ownerName,
+          category: params.category,
+          city: params.city,
+        },
+      },
     });
     if (error) throw error;
 
-    if (!data.session) {
+    if (!data.session || !data.user) {
       return { needsEmailConfirmation: true };
     }
 
-    const { error: rpcErr } = await supabase.rpc('create_user_business', {
-      p_name: params.businessName,
-      p_owner_name: params.ownerName,
-      p_category: params.category,
-      p_city: params.city,
+    await ensureUserBusiness(data.user, {
+      businessName: params.businessName,
+      ownerName: params.ownerName,
+      category: params.category,
+      city: params.city,
     });
-    if (rpcErr) throw rpcErr;
 
-    await loadBusinessWorkspace(data.user?.id ?? null);
-    onNotify(`Usaha "${params.businessName}" berhasil dibuat!`);
+    await loadBusinessWorkspace(data.user.id, data.user);
+    onNotify(`Toko "${params.businessName}" berhasil dibuat! Mulai catat dari nol.`);
     return { needsEmailConfirmation: false };
   };
 
   const signOut = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
-    onNotify('Anda keluar ke Mode Demo Simulasi.');
+    onNotify('Anda telah keluar dari akun RWPU.');
   };
 
   return {
     session,
+    authReady,
     business,
     products,
     stocks,
@@ -873,13 +1079,15 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
     loadingCloud,
     realtimeConnected,
     isAiProcessing,
+    isSeedingData,
     sendWebChatMessage,
     uploadRealReceiptPhoto,
     sendPresetReceipt,
     updateProductPriceHpp,
     addNewProduct,
     restockItem,
-    resetDemoData,
+    seedSamplePcStoreData,
+    clearBusinessData,
     signInWithEmail,
     signUpWithBusiness,
     signOut,

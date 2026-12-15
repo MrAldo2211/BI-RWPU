@@ -8,20 +8,19 @@ interface ParseResult {
 }
 
 const PRODUCT_KEYWORDS: { productId: string; keywords: string[] }[] = [
-  { productId: 'prod-geprek-matah', keywords: ['matah', 'sambal matah'] },
-  { productId: 'prod-geprek-ori', keywords: ['geprek', 'ayam geprek'] },
-  { productId: 'prod-kopi-aren', keywords: ['kopi', 'kopi susu', 'aren'] },
-  { productId: 'prod-telor-crispy', keywords: ['telor', 'telur', 'crispy'] },
-  { productId: 'prod-mie-goreng', keywords: ['mie', 'mie goreng'] },
-  { productId: 'prod-teh-jumbo', keywords: ['teh', 'es teh'] },
-  { productId: 'prod-matcha', keywords: ['matcha'] },
-  { productId: 'prod-pisang-keju', keywords: ['pisang', 'pisang goreng'] },
+  { productId: 'prod-rtx-4060', keywords: ['rtx', '4060', 'vga', 'gpu'] },
+  { productId: 'prod-ryzen-5600', keywords: ['ryzen', '5600', 'processor', 'cpu'] },
+  { productId: 'prod-ssd-1tb', keywords: ['ssd', 'nvme'] },
+  { productId: 'prod-ram-16gb', keywords: ['ram', 'ddr4', 'ddr5'] },
+  { productId: 'prod-psu-650', keywords: ['psu', 'power supply'] },
+  { productId: 'prod-laptop-i5', keywords: ['laptop', 'notebook'] },
+  { productId: 'prod-paste-service', keywords: ['thermal', 'paste', 'repaste'] },
+  { productId: 'prod-rakit-pc', keywords: ['rakit', 'cable management', 'install'] },
 ];
 
 function extractAmount(rawText: string): number | null {
   const text = rawText.toLowerCase().replace(/rp\.?\s*/g, '');
 
-  // Match patterns like 180rb, 1.5jt, 1,5 jt, 45k, 15 rebu, 120.000
   const unitMatch = text.match(/\b(\d+(?:[.,]\d+)?)\s*(jt|juta|jutaan|rb|ribu|rebu|k)\b/);
   if (unitMatch) {
     const numStr = unitMatch[1].replace(',', '.');
@@ -44,7 +43,6 @@ function extractAmount(rawText: string): number | null {
     if (s.pattern.test(text)) return s.amount;
   }
 
-  // Match formatted thousand digits like 180.000 or plain 50000
   const plainMatches = text.match(/\b\d{1,3}(?:\.\d{3})+\b|\b[1-9]\d{3,8}\b/g);
   if (plainMatches && plainMatches.length > 0) {
     const nums = plainMatches.map((s) => Number(s.replace(/\./g, '')));
@@ -79,12 +77,12 @@ function looksLikeChatOrQuestion(rawText: string): boolean {
 }
 
 function extractQty(rawText: string): number {
-  const match = rawText.toLowerCase().match(/(?:jual|laku|terjual|order|beli)\s+(\d{1,3})\b/);
+  const match = rawText.toLowerCase().match(/(?:jual|laku|terjual|order|beli|kulakan)\s+(\d{1,3})\b/);
   if (match) {
     const q = Number(match[1]);
     if (q > 0 && q <= 500) return q;
   }
-  const anySmallNum = rawText.toLowerCase().match(/\b(\d{1,2})\s*(?:porsi|cup|gelas|pcs|bungkus|box)\b/);
+  const anySmallNum = rawText.toLowerCase().match(/\b(\d{1,2})\s*(?:pcs|unit|buah|set|kit|pack)\b/);
   if (anySmallNum) return Number(anySmallNum[1]);
   return 1;
 }
@@ -93,16 +91,21 @@ function matchProduct(rawText: string, products: Product[]): Product | undefined
   const lower = rawText.toLowerCase();
   for (const mapping of PRODUCT_KEYWORDS) {
     if (mapping.keywords.some((kw) => lower.includes(kw))) {
-      return products.find((p) => p.id === mapping.productId);
+      return products.find((p) => p.slug === mapping.productId || p.id === mapping.productId);
     }
   }
-  return undefined;
+  return products.find((p) =>
+    p.name
+      .toLowerCase()
+      .split(/\s+/)
+      .some((w) => w.length >= 4 && lower.includes(w))
+  );
 }
 
 export function parseWhatsAppMessage(
   rawText: string,
   products: Product[],
-  source: 'whatsapp-text' | 'whatsapp-voice' = 'whatsapp-text'
+  source: 'web-ai' | 'manual' = 'web-ai'
 ): ParseResult {
   const lower = rawText.toLowerCase();
 
@@ -118,8 +121,45 @@ export function parseWhatsAppMessage(
   ];
   const isPersonalLeak = personalKeywords.some((k) => lower.includes(k));
 
-  const incomeKeywords = ['jual', 'laku', 'terjual', 'order', 'masuk', 'omzet', 'gofood', 'grabfood', 'qris', 'dapet', 'dapat'];
-  const expenseKeywords = ['beli', 'belanja', 'bayar', 'keluar', 'gaji', 'listrik', 'wifi', 'gas', 'sewa', 'bensin', 'restock', 'ambil', 'kulakan', 'jajan'];
+  const incomeKeywords = [
+    'jual',
+    'laku',
+    'terjual',
+    'order',
+    'masuk',
+    'omzet',
+    'tokped',
+    'tokopedia',
+    'shopee',
+    'rakit',
+    'service',
+    'servis',
+    'qris',
+    'transfer',
+    'dapet',
+    'dapat',
+  ];
+  const expenseKeywords = [
+    'beli',
+    'belanja',
+    'bayar',
+    'keluar',
+    'gaji',
+    'teknisi',
+    'listrik',
+    'wifi',
+    'internet',
+    'sewa',
+    'bensin',
+    'restock',
+    'ambil',
+    'kulakan',
+    'kirim',
+    'ongkir',
+    'packing',
+    'bubble',
+    'jajan',
+  ];
 
   const hasIncomeWord = incomeKeywords.some((k) => lower.includes(k));
   const hasExpenseWord = expenseKeywords.some((k) => lower.includes(k));
@@ -134,7 +174,7 @@ export function parseWhatsAppMessage(
     return {
       transaction: null,
       botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai beserta nominalnya, contoh: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
       parsedSummary: '',
     };
   }
@@ -148,22 +188,27 @@ export function parseWhatsAppMessage(
   if (type === 'pengeluaran') {
     if (isPersonalLeak) {
       category = 'Pribadi (Tercampur)';
-    } else if (lower.includes('gaji') || lower.includes('karyawan') || lower.includes('upah')) {
-      category = 'Gaji Karyawan';
-    } else if (lower.includes('cup') || lower.includes('kemasan') || lower.includes('box') || lower.includes('plastik') || lower.includes('sedotan')) {
-      category = 'Kemasan';
+    } else if (lower.includes('gaji') || lower.includes('teknisi') || lower.includes('karyawan') || lower.includes('upah')) {
+      category = 'Gaji Teknisi';
+    } else if (
+      lower.includes('bubble') ||
+      lower.includes('dus') ||
+      lower.includes('packing') ||
+      lower.includes('ongkir') ||
+      lower.includes('kirim') ||
+      lower.includes('lakban')
+    ) {
+      category = 'Packaging & Kirim';
     } else if (
       lower.includes('listrik') ||
       lower.includes('wifi') ||
-      lower.includes('gas') ||
+      lower.includes('internet') ||
       lower.includes('air') ||
-      lower.includes('sewa') ||
-      lower.includes('galon') ||
-      lower.includes('es batu')
+      lower.includes('sewa')
     ) {
       category = 'Operasional';
     } else {
-      category = 'Bahan Baku';
+      category = 'Kulakan Komponen';
     }
   }
 
@@ -189,7 +234,7 @@ export function parseWhatsAppMessage(
 
   let botReply = '';
   if (isPersonalLeak) {
-    botReply = `Peringatan Kas Tercampur! Pengeluaran pribadi sebesar ${formatRupiah(amount)} telah dipisahkan ke kategori "Pribadi (Tercampur)" agar laba usaha Anda tetap akurat.`;
+    botReply = `Peringatan Kas Tercampur! Pengeluaran pribadi sebesar ${formatRupiah(amount)} telah dipisahkan ke kategori "Pribadi (Tercampur)" agar laba toko Anda tetap akurat.`;
   } else if (type === 'pemasukan' && matchedProduct) {
     const estGross = (matchedProduct.sellingPrice - matchedProduct.hpp) * qty;
     botReply = `Tercatat! Penjualan ${qty}x ${matchedProduct.name} (${formatRupiah(amount)}) masuk ke kas. Estimasi laba kotor: ${formatRupiah(estGross)}.`;

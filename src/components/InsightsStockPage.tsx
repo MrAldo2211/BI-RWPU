@@ -61,9 +61,9 @@ const INSIGHT_STYLE: Record<
 };
 
 const QUICK_AI_QUESTIONS = [
-  'Menu mana yang sebaiknya dinaikkan harganya minggu ini dan berapa?',
-  'Bagaimana cara menyelamatkan kas usaha supaya tidak bocor lagi?',
-  'Berapa anggaran belanja stok paling mendesak besok pagi?',
+  'Produk atau komponen mana yang marginnya terlalu tipis minggu ini?',
+  'Bagaimana cara mengamankan arus kas toko agar tidak tercampur pribadi?',
+  'Berapa anggaran restock komponen paling mendesak minggu ini?',
 ];
 
 export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
@@ -113,7 +113,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
       setAiAnswer(data.answer || 'Maaf, asisten belum bisa menjawab.');
     } catch {
       setAiAnswer(
-        'Asisten AI sedang sibuk. Prioritaskan restock bahan berstatus Kritis dan naikkan harga menu dengan margin < 30%.'
+        'Asisten AI sedang sibuk. Prioritaskan restock komponen berstatus Kritis dan evaluasi item dengan margin < 15%.'
       );
     } finally {
       setAskingAi(false);
@@ -133,7 +133,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
               Konsultan Business Intelligence (Berbasis Data Usaha Anda)
             </h2>
             <p className="text-xs text-[#FAF8F4]/75">
-              Tanyakan soal penetapan harga menu, penyelamatan arus kas, atau prioritas belanja stok
+              Tanyakan soal penetapan harga part PC/laptop, penyelamatan arus kas toko, atau prioritas restock komponen
             </p>
           </div>
         </div>
@@ -197,61 +197,67 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {insights.map((ins) => {
-            const style = INSIGHT_STYLE[ins.severity];
-            const Icon = style.icon;
-            return (
-              <div
-                key={ins.id}
-                className={`rounded-xl border p-5 flex flex-col justify-between ${style.wrapper}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${style.labelText}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      {style.badgeLabel}
-                    </span>
-                    <span className="rounded-md bg-[#F3EFE7] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#1C1917]">
-                      {ins.impactEstimate}
-                    </span>
+        {insights.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#E6E0D4] bg-white p-6 text-center text-xs text-[#78716C]">
+            Belum ada insight otomatis karena transaksi atau stok belum terisi. Mulai catat transaksi di Chat &amp; Nota atau muat contoh data Toko PC.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {insights.map((ins) => {
+              const style = INSIGHT_STYLE[ins.severity];
+              const Icon = style.icon;
+              return (
+                <div
+                  key={ins.id}
+                  className={`rounded-xl border p-5 flex flex-col justify-between ${style.wrapper}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${style.labelText}`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        {style.badgeLabel}
+                      </span>
+                      <span className="rounded-md bg-[#F3EFE7] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#1C1917]">
+                        {ins.impactEstimate}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-base font-semibold text-[#1C1917]">
+                      {ins.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-[#57534E] leading-relaxed">
+                      {ins.description}
+                    </p>
+
+                    <div className="mt-3.5 rounded-lg bg-[#FAF8F4] p-3 border border-[#E6E0D4]">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                        Saran Tindakan
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-[#1C1917]">
+                        {ins.recommendation}
+                      </p>
+                    </div>
                   </div>
 
-                  <h3 className="font-display text-base font-semibold text-[#1C1917]">
-                    {ins.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs text-[#57534E] leading-relaxed">
-                    {ins.description}
-                  </p>
-
-                  <div className="mt-3.5 rounded-lg bg-[#FAF8F4] p-3 border border-[#E6E0D4]">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
-                      Saran Tindakan
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-[#1C1917]">
-                      {ins.recommendation}
-                    </p>
-                  </div>
+                  {ins.actionLabel && ins.targetTab && ins.targetTab !== 'insights' && (
+                    <div className="mt-4 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(ins.targetTab!)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1C1917] px-3.5 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#292524] transition"
+                      >
+                        {ins.actionLabel}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
-
-                {ins.actionLabel && ins.targetTab && ins.targetTab !== 'insights' && (
-                  <div className="mt-4 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(ins.targetTab!)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1C1917] px-3.5 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#292524] transition"
-                    >
-                      {ins.actionLabel}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Section 2: Stock Forecast & 1-Click Restock */}
@@ -262,15 +268,20 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
           </span>
           <div>
             <h2 className="font-display text-lg font-semibold text-[#1C1917]">
-              Prediksi Umur Stok Bahan Baku &amp; Fluktuasi Harga
+              Prediksi Umur Stok Komponen &amp; Fluktuasi Harga Distributor
             </h2>
             <p className="text-xs text-[#78716C]">
-              Dihitung dari rata-rata pemakaian harian. Klik &quot;Catat Restock&quot; untuk menambah saldo stok ke database.
+              Dihitung dari rata-rata penjualan harian. Klik &quot;Catat Restock&quot; untuk menambah saldo stok komponen ke database.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 tabular-nums">
+        {stockForecast.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-[#E6E0D4] bg-[#FAF8F4]/70 p-6 text-center text-xs text-[#78716C]">
+            Belum ada data stok komponen di akun ini.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 tabular-nums">
           {stockForecast.map((row) => {
             const pctBar = Math.min(100, Math.round((row.daysLeft / 7) * 100));
             const statusColor =
@@ -364,6 +375,7 @@ export const InsightsStockPage: React.FC<InsightsStockPageProps> = ({
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );

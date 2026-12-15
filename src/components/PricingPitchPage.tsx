@@ -24,9 +24,9 @@ const SAAS_TIERS = [
     highlight: true,
     features: [
       'Transaksi chat teks & suara tanpa batas',
-      'Scan foto struk belanja bahan baku (OCR)',
-      'Kalkulator HPP & peringatan margin menipis',
-      'Prediksi stok kritis & rekomendasi BI harian',
+      'Scan foto nota belanja part PC & distributor (OCR)',
+      'Kalkulator HPP & peringatan margin tipis',
+      'Prediksi stok komponen kritis & rekomendasi BI harian',
       'Ekspor Laporan Laba-Rugi PDF siap KUR',
     ],
   },
@@ -40,7 +40,7 @@ const SAAS_TIERS = [
       'Semua fitur Paket Juragan',
       'Pantau hingga 3 cabang/kasir dalam 1 dashboard',
       'Perbandingan performa antar outlet & karyawan',
-      'Integrasi rekap GoFood / GrabFood / QRIS',
+      'Integrasi rekap Marketplace & QRIS',
       'Dukungan prioritas & format laporan akuntan',
     ],
   },
@@ -124,7 +124,7 @@ export const PricingPitchPage: React.FC = () => {
                     : 'bg-[#F3EFE7] text-[#44403C]'
                 }`}
               >
-                {tier.highlight ? 'Aktif di Mode Demo Ini' : 'Tersedia untuk UMKM'}
+                {tier.highlight ? 'Paket Aktif Saat Ini' : 'Tersedia untuk Toko'}
               </div>
             </div>
           </div>

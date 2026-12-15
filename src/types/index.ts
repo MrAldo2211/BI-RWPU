@@ -1,17 +1,14 @@
 export type TransactionType = 'pemasukan' | 'pengeluaran';
 
 export type ExpenseCategory =
-  | 'Bahan Baku'
+  | 'Kulakan Komponen'
   | 'Operasional'
-  | 'Gaji Karyawan'
-  | 'Kemasan'
+  | 'Gaji Teknisi'
+  | 'Packaging & Kirim'
   | 'Pribadi (Tercampur)'
   | 'Penjualan';
 
 export type TransactionSource =
-  | 'whatsapp-text'
-  | 'whatsapp-voice'
-  | 'whatsapp-struk'
   | 'telegram-text'
   | 'telegram-struk'
   | 'web-ai'
@@ -36,7 +33,7 @@ export interface Product {
   id: string;
   slug?: string;
   name: string;
-  category: 'Makanan' | 'Minuman' | 'Snack';
+  category: 'Komponen PC' | 'Laptop & Unit' | 'Aksesoris & Jasa';
   sellingPrice: number;
   hpp: number;
   stockItemId?: string;
@@ -58,7 +55,7 @@ export interface StockItem {
 
 export interface ChatMessage {
   id: string;
-  channel?: 'web' | 'telegram' | 'whatsapp';
+  channel?: 'web' | 'telegram';
   sender: 'user' | 'bot';
   text: string;
   timestamp: string;
@@ -82,7 +79,7 @@ export type PeriodFilter = '7d' | '14d' | 'all';
 
 export type AppTab =
   | 'dashboard'
-  | 'whatsapp'
+  | 'chat'
   | 'hpp'
   | 'insights'
   | 'reports'
@@ -97,7 +94,6 @@ export interface BusinessProfile {
   city: string;
   outlets: number;
   employees: number;
-  whatsappNumber: string;
   plan: string;
   linkCode?: string;
   isDemo?: boolean;

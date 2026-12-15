@@ -24,28 +24,28 @@ export function exportProfitLossPdf(params: {
       ? '7 Hari Terakhir'
       : period === '14d'
         ? '14 Hari Terakhir'
-        : 'Seluruh Periode Simulasi';
+        : 'Seluruh Periode';
 
   // Header Banner
-  doc.setFillColor(16, 185, 129); // Emerald 500
+  doc.setFillColor(27, 67, 50); // Deep Forest Green
   doc.rect(0, 0, 210, 30, 'F');
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(18);
+  doc.setFontSize(17);
   doc.setFont('helvetica', 'bold');
-  doc.text('Ronggo Warsito Pranoto Utomo (RWPU) — Laporan Laba-Rugi & Analitik UMKM', 14, 14);
+  doc.text('Ronggo Warsito Pranoto Utomo (RWPU) — Laporan Laba-Rugi', 14, 14);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
   doc.text(`${business.name} (${business.category}) • ${business.city}`, 14, 21);
   doc.text(`Periode: ${periodLabel} | Pemilik: ${business.ownerName}`, 14, 26);
 
-  // Simulation Notice Banner
-  doc.setTextColor(146, 64, 14);
-  doc.setFillColor(254, 243, 199);
+  // Notice Banner
+  doc.setTextColor(124, 45, 18);
+  doc.setFillColor(253, 244, 238);
   doc.roundedRect(14, 34, 182, 9, 2, 2, 'F');
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'bold');
   doc.text(
-    'CATATAN: Laporan ini dihasilkan dari Data Simulasi Prototype RWPU (Tugas Proyek Akhir Business Intelligence).',
+    `ARSIP LAPORAN KEUANGAN: Dihasilkan otomatis dari pembukuan digital ${business.name} (RWPU).`,
     18,
     40
   );
@@ -61,7 +61,7 @@ export function exportProfitLossPdf(params: {
     head: [['Pos Keuangan', 'Nilai (IDR)', 'Keterangan']],
     body: [
       ['Total Pendapatan / Omzet', formatRupiah(kpis.totalRevenue), `${kpis.txCount} total transaksi tercatat`],
-      ['Total Pengeluaran Usaha', formatRupiah(kpis.businessExpense), 'Bahan baku, gaji, kemasan & operasional'],
+      ['Total Pengeluaran Usaha', formatRupiah(kpis.businessExpense), 'Kulakan komponen, gaji teknisi, packing & operasional'],
       ['Laba Bersih Usaha', formatRupiah(kpis.netProfit), `Margin laba bersih ${formatPercent(kpis.marginPct)}`],
       [
         'Pengeluaran Pribadi (Dipisahkan)',
@@ -85,7 +85,7 @@ export function exportProfitLossPdf(params: {
 
   autoTable(doc, {
     startY: afterPnlY + 13,
-    head: [['Menu / Produk', 'Terjual', 'Harga Jual', 'HPP', 'Margin %', 'Laba Kotor', 'Status']],
+    head: [['Produk / Jasa', 'Terjual', 'Harga Jual', 'HPP / Modal', 'Margin %', 'Laba Kotor', 'Status']],
     body: products.map((p) => [
       p.product.name,
       `${p.qtySold}x`,
@@ -153,7 +153,7 @@ export function exportTransactionsCsv(transactions: Transaction[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `Transaksi-Simulasi-RWPU-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `Transaksi-RWPU-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

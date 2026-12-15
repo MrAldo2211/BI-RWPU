@@ -2,10 +2,10 @@ export interface ParsedTransactionItem {
   type: 'pemasukan' | 'pengeluaran';
   category:
     | 'Penjualan'
-    | 'Bahan Baku'
+    | 'Kulakan Komponen'
     | 'Operasional'
-    | 'Gaji Karyawan'
-    | 'Kemasan'
+    | 'Gaji Teknisi'
+    | 'Packaging & Kirim'
     | 'Pribadi (Tercampur)';
   description: string;
   amount: number;
@@ -146,14 +146,19 @@ const EXPENSE_WORDS = [
   'bayar',
   'keluar',
   'gaji',
+  'teknisi',
   'listrik',
   'wifi',
-  'gas',
+  'internet',
   'sewa',
   'bensin',
   'restock',
   'ambil',
   'kulakan',
+  'kirim',
+  'ongkir',
+  'packing',
+  'bubble',
   'jajan',
 ];
 
@@ -164,9 +169,14 @@ const INCOME_WORDS = [
   'order',
   'masuk',
   'omzet',
-  'gofood',
-  'grabfood',
+  'tokped',
+  'tokopedia',
+  'shopee',
+  'rakit',
+  'service',
+  'servis',
   'qris',
+  'transfer',
   'dapet',
   'dapat',
 ];
@@ -201,18 +211,27 @@ function parseSingleFallbackClause(
   let category: ParsedTransactionItem['category'] = 'Penjualan';
   if (type === 'pengeluaran') {
     if (isPersonalLeak) category = 'Pribadi (Tercampur)';
-    else if (lower.includes('gaji') || lower.includes('karyawan')) category = 'Gaji Karyawan';
-    else if (lower.includes('cup') || lower.includes('kemasan') || lower.includes('plastik')) category = 'Kemasan';
-    else if (
+    else if (lower.includes('gaji') || lower.includes('teknisi') || lower.includes('karyawan')) {
+      category = 'Gaji Teknisi';
+    } else if (
+      lower.includes('bubble') ||
+      lower.includes('dus') ||
+      lower.includes('packing') ||
+      lower.includes('ongkir') ||
+      lower.includes('kirim') ||
+      lower.includes('lakban')
+    ) {
+      category = 'Packaging & Kirim';
+    } else if (
       lower.includes('listrik') ||
       lower.includes('wifi') ||
-      lower.includes('gas') ||
-      lower.includes('air') ||
-      lower.includes('es batu')
+      lower.includes('internet') ||
+      lower.includes('sewa') ||
+      lower.includes('air')
     ) {
       category = 'Operasional';
     } else {
-      category = 'Bahan Baku';
+      category = 'Kulakan Komponen';
     }
   }
 
@@ -252,7 +271,7 @@ function fallbackDeterministicParse(
       intent: text.includes('?') ? 'question' : 'chat',
       transactions: [],
       botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
       parsedSummary: '',
     };
   }
@@ -289,7 +308,7 @@ function fallbackDeterministicParse(
       intent: text.includes('?') ? 'question' : 'chat',
       transactions: [],
       botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
       parsedSummary: '',
     };
   }
@@ -369,42 +388,43 @@ export async function parseWithGemini(params: {
     .map((s) => `- slug: "${s.slug}", nama: "${s.name}", unit: "${s.unit}"`)
     .join('\n');
 
-  const systemInstruction = `Kamu adalah asisten keuangan & pencatat pembukuan untuk UMKM Indonesia bernama Ronggo Warsito Pranoto Utomo (RWPU).
+  const systemInstruction = `Kamu adalah asisten keuangan & pencatat pembukuan untuk pelaku usaha jual-beli komponen PC, laptop & jasa rakit/servis bernama Ronggo Warsito Pranoto Utomo (RWPU).
 Nama usaha aktif saat ini: ${businessName}.
-Daftar menu/produk usaha:
+Daftar katalog produk/jasa usaha:
 ${productListText || '(belum ada daftar produk)'}
 
-Daftar stok bahan baku usaha:
+Daftar stok komponen usaha:
 ${stockListText || '(belum ada daftar stok)'}
 
 Pengetahuan fitur RWPU (untuk menjawab pertanyaan user dengan akurat):
-- RWPU mendukung pemisahan pembukuan per usaha/UMKM. Akun default adalah workspace simulasi demo (kode RWPU-DEMO). Untuk usaha terpisah, pemilik UMKM cukup daftar akun di https://rwpu-bi.vercel.app lalu ketik perintah /link KODE_USAHA di bot ini.
-- Perintah cepat bot: /ringkasan (cek omzet, pengeluaran, laba hari ini & 14 hari), /link KODE (pindah ke akun UMKM sendiri).
-- User dapat mengetik dengan bahasa Indonesia sangat santai/gaul/campur daerah (misal: "laku 5 kopi 90k bro", "habis kulakan es batu 15 rebu", "nilep duit laci 35rb buat bensin", "dapet qris 120.000", "beli plastik goceng") atau mengirim foto struk belanja asli.
+- RWPU mendukung pemisahan pembukuan per toko/usaha. Untuk memakai pembukuan usaha sendiri, pemilik toko cukup daftar akun di https://rwpu-bi.vercel.app lalu ketik perintah /link KODE_USAHA di bot Telegram ini.
+- Perintah cepat bot Telegram: /ringkasan (cek omzet, pengeluaran, laba hari ini & 14 hari), /link KODE (hubungkan chat ke akun toko Anda).
+- User dapat mengetik dengan bahasa Indonesia sangat santai/gaul (misal: "laku SSD NVMe 1TB 1,15jt bro", "kulakan RAM 16GB 2pcs 1,04jt", "beli bubble wrap 35 rebu", "nilep duit kas 150rb buat bensin motor", "dapet transferan rakit pc 11,5jt") atau mengirim foto nota asli pembelian part PC/laptop.
 
 ATURAN SANGAT KETAT:
 1. Tentukan "intent": "transaction" | "question" | "chat".
-2. HANYA gunakan intent="transaction" jika pesan benar-benar melaporkan transaksi jual/beli/bayar/pengambilan kas yang SUDAH terjadi DAN menyertakan nominal rupiah (atau ada foto struk belanja).
-3. JIKA pesan adalah sapaan, obrolan santai, pertanyaan (termasuk yang menyebut angka seperti "50k dari mana??" atau "kalau jual 20rb kemahalan ga?"), atau keluhan:
+2. HANYA gunakan intent="transaction" jika pesan benar-benar melaporkan transaksi jual/beli/bayar/pengambilan kas yang SUDAH terjadi DAN menyertakan nominal rupiah (atau ada foto nota/struk belanja asli).
+3. JIKA pesan adalah sapaan, obrolan santai, pertanyaan (termasuk yang menyebut angka seperti "50k dari mana??" atau "kalau jual RTX 4060 5jt kemurahan ga?"), atau keluhan:
    - Wajib set intent="question" atau "chat", transactions=[], dan parsedSummary="".
    - Jawablah dengan ramah, santai, dan jelas di "botReply".
-4. JIKA pesan menyebut transaksi teks TANPA nominal rupiah sama sekali dan TIDAK ada foto struk (misal "barusan laku 5 es kopi susu" atau "tadi beli es batu"):
+4. JIKA pesan menyebut transaksi teks TANPA nominal rupiah sama sekali dan TIDAK ada foto nota (misal "barusan laku 2 SSD NVMe 1TB" atau "tadi beli thermal paste"):
    - DILARANG KERAS mengira-ngira atau mengalikan harga katalog!
    - Wajib set intent="chat", transactions=[], dan parsedSummary="".
-   - Di "botReply", beri tahu dengan ramah bahwa transaksi belum dicatat karena nominal rupiahnya belum disebut, sertakan contoh singkat cara ketik santai dengan nominal (misal: "laku 5 kopi susu 90rb").
-5. Jika intent="transaction" (dari teks bernominal atau foto struk):
+   - Di "botReply", beri tahu dengan ramah bahwa transaksi belum dicatat karena nominal rupiahnya belum disebut, sertakan contoh singkat cara ketik santai dengan nominal (misal: "laku SSD NVMe 1TB 1,15jt").
+5. Jika intent="transaction" (dari teks bernominal atau foto nota):
    - Ekstrak semua transaksi menjadi array JSON "transactions" (satu kalimat santai bisa dipecah menjadi beberapa transaksi).
-   - Kategori yang diizinkan HANYA: "Penjualan", "Bahan Baku", "Operasional", "Gaji Karyawan", "Kemasan", "Pribadi (Tercampur)".
+   - Kategori yang diizinkan HANYA: "Penjualan", "Kulakan Komponen", "Operasional", "Gaji Teknisi", "Packaging & Kirim", "Pribadi (Tercampur)".
+   - Untuk foto NOTA ASLI pembelian komponen PC/laptop (seperti processor/CPU, GPU/VGA, motherboard, RAM, SSD/NVMe, PSU, casing, cooler, laptop, atau aksesoris komputer): catat sebagai type="pengeluaran", category="Kulakan Komponen", ringkas item utama part PC di "description" (misal "Nota pembelian Ryzen 5, Motherboard B550 & SSD 1TB — Toko/Distributor X"), dan pakai Grand Total bersih yang dibayar sebagai "amount".
    - Jika ada pengambilan uang kas untuk keperluan pribadi (bensin motor pribadi, pulsa, jajan anak, nilep kas pribadi), set type="pengeluaran", category="Pribadi (Tercampur)", is_personal_leak=true.
-   - Jika transaksi cocok dengan salah satu produk di daftar, isi "product_slug" dan "qty". Jika restock bahan baku cocok dengan daftar stok, isi "stock_slug" dan perkiraan "stock_delta" positif.
-   - Jika ada foto struk yang bukan struk atau totalnya tidak terbaca, kembalikan transactions=[] dan jelaskan di botReply.
+   - Jika transaksi cocok dengan salah satu produk di daftar, isi "product_slug" dan "qty". Jika restock cocok dengan daftar stok, isi "stock_slug" dan perkiraan "stock_delta" positif.
+   - Jika ada foto yang bukan nota/struk atau totalnya tidak terbaca, kembalikan transactions=[] dan jelaskan di botReply.
 6. Kembalikan JSON dengan skema PERSIS:
 {
   "intent": "transaction" | "question" | "chat",
   "transactions": [
     {
       "type": "pemasukan" | "pengeluaran",
-      "category": "Penjualan" | "Bahan Baku" | "Operasional" | "Gaji Karyawan" | "Kemasan" | "Pribadi (Tercampur)",
+      "category": "Penjualan" | "Kulakan Komponen" | "Operasional" | "Gaji Teknisi" | "Packaging & Kirim" | "Pribadi (Tercampur)",
       "description": "deskripsi singkat jelas bahasa Indonesia",
       "amount": integer_rupiah_tanpa_titik,
       "product_slug": string | null,
@@ -471,8 +491,8 @@ ATURAN SANGAT KETAT:
     let validTransactions = parsed.transactions
       .map((t) => ({
         type: (t.type === 'pengeluaran' ? 'pengeluaran' : 'pemasukan') as 'pemasukan' | 'pengeluaran',
-        category: t.category || (t.type === 'pengeluaran' ? 'Bahan Baku' : 'Penjualan'),
-        description: t.description || text || 'Transaksi dari foto struk',
+        category: t.category || (t.type === 'pengeluaran' ? 'Kulakan Komponen' : 'Penjualan'),
+        description: t.description || text || 'Transaksi dari foto nota',
         amount: Math.max(0, Math.round(Number(t.amount) || 0)),
         product_slug: t.product_slug ?? null,
         qty: t.qty ? Math.round(Number(t.qty)) : null,
@@ -494,7 +514,7 @@ ATURAN SANGAT KETAT:
         transactions: [],
         botReply:
           parsed.botReply ||
-          'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Contoh catat santai: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+          'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Contoh catat santai: "laku SSD NVMe 1TB 1,15jt" atau "beli bubble wrap 35rb".',
         parsedSummary: '',
       };
     }
@@ -529,20 +549,20 @@ export async function askBiAdvisorWithGemini(params: {
     return {
       usedAi: false,
       answer:
-        'Mode AI Advisor offline. Fokuskan promo pada menu ber-margin tinggi (seperti Es Kopi Susu Gula Aren), segera restock bahan baku berstatus Kritis, dan pisahkan pengeluaran pribadi dari laci kas.',
+        'Mode AI Advisor offline. Fokuskan stok pada komponen fast-moving (seperti SSD NVMe & RAM), jaga margin rakit PC & jasa di atas 15%, serta pisahkan pengeluaran pribadi dari kas toko.',
     };
   }
 
-  const prompt = `Kamu adalah Konsultan Business Intelligence (BI) pribadi untuk pemilik UMKM Indonesia bernama Ronggo Warsito Pranoto Utomo (RWPU).
-Nama Usaha: ${params.businessName}
+  const prompt = `Kamu adalah Konsultan Business Intelligence (BI) pribadi untuk pemilik usaha jual-beli komponen PC & laptop bernama Ronggo Warsito Pranoto Utomo (RWPU).
+Nama Toko: ${params.businessName}
 Data KPI Periode Aktif: ${JSON.stringify(params.kpis)}
 Data Performa Produk & HPP: ${JSON.stringify(params.products)}
-Data Stok Bahan Baku: ${JSON.stringify(params.stocks)}
+Data Stok Komponen: ${JSON.stringify(params.stocks)}
 Insight Otomatis Saat Ini: ${JSON.stringify(params.insights)}
 
 Pertanyaan Pemilik Usaha: "${params.question}"
 
-Jawab dalam bahasa Indonesia yang ramah, praktis, mudah dipahami pemilik warung/UMKM (maksimal 4-5 kalimat atau 3 poin singkat), wajib menyebut angka nyata dalam Rupiah/persentase dari data di atas.`;
+Jawab dalam bahasa Indonesia yang ramah, praktis, dan konkret untuk pemilik toko komputer/PC (maksimal 4-5 kalimat atau 3 poin singkat), wajib menyebut angka nyata dalam Rupiah/persentase dari data di atas.`;
 
   try {
     for (const model of GEMINI_MODEL_FALLBACKS) {
@@ -583,14 +603,14 @@ Jawab dalam bahasa Indonesia yang ramah, praktis, mudah dipahami pemilik warung/
     return {
       usedAi: false,
       answer:
-        'Asisten AI sedang sibuk. Berdasarkan data Anda, prioritaskan restock bahan berstatus Kritis dan naikkan margin menu di bawah 30% lewat Simulasi What-If HPP.',
+        'Asisten AI sedang sibuk. Berdasarkan data Anda, prioritaskan restock komponen berstatus Kritis dan cek margin part PC di bawah 15% lewat Simulasi What-If HPP.',
     };
   } catch (err) {
     console.error('askBiAdvisorWithGemini error:', err);
     return {
       usedAi: false,
       answer:
-        'Terjadi gangguan koneksi ke AI. Pastikan margin menu di atas 35% dan jaga stok bahan baku minimal 3 hari pemakaian.',
+        'Terjadi gangguan koneksi ke AI. Pastikan margin produk rata-rata di atas 15% dan jaga stok komponen fast-moving minimal 3–5 hari penjualan.',
     };
   }
 }

@@ -54,7 +54,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
   const handleDownloadCsv = () => {
     exportTransactionsCsv(transactions);
-    onExportSuccess('Data transaksi simulasi (.csv) berhasil diekspor.');
+    onExportSuccess('Data transaksi (.csv) berhasil diekspor.');
   };
 
   const periodText =
@@ -74,7 +74,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                 Pratinjau Laporan Laba-Rugi (Profit &amp; Loss)
               </h2>
               <p className="text-xs text-[#78716C]">
-                {business.name} · Periode: {periodText} (Data Simulasi)
+                {business.name} · Periode: {periodText}
               </p>
             </div>
           </div>
@@ -220,7 +220,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
         </div>
 
         <p className="mt-5 text-[11px] text-[#78716C] leading-relaxed">
-          * Skor kesiapan KUR pada prototype ini merupakan simulasi edukatif berdasarkan kelengkapan catatan transaksi dan kesehatan arus kas UMKM.
+          * Skor kesiapan KUR dihitung dari kelengkapan catatan transaksi, konsistensi laba bersih, dan pemisahan kas pribadi toko.
         </p>
       </div>
     </div>

@@ -5,18 +5,13 @@ export async function GET(): Promise<Response> {
   );
   const gemini = Boolean(process.env.GEMINI_API_KEY);
   const telegram = Boolean(process.env.TELEGRAM_BOT_TOKEN);
-  const whatsapp = Boolean(
-    process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
-  );
 
   return Response.json({
     ok: true,
     supabase,
     gemini,
     telegram,
-    whatsapp,
     telegramBotUsername: process.env.VITE_TELEGRAM_BOT_USERNAME || 'ronggowarsito_bot',
-    whatsappVerifyToken: process.env.WHATSAPP_VERIFY_TOKEN || 'rwpu_verify_2026',
     timestamp: new Date().toISOString(),
   });
 }

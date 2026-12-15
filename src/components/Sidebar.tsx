@@ -2,13 +2,15 @@ import React from 'react';
 import {
   Bot,
   Calculator,
+  Database,
   FileText,
   Home,
   LayoutDashboard,
   Lightbulb,
+  Loader2,
   MessageSquare,
-  RotateCcw,
   Tag,
+  Trash2,
   X,
 } from 'lucide-react';
 import { AppTab } from '../types';
@@ -18,9 +20,11 @@ interface SidebarProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
   alertCount: number;
-  onResetSimulation: () => void;
+  hasData: boolean;
+  isSeedingData: boolean;
+  onSeedSampleData: () => void;
+  onClearData: () => void;
   onBackToLanding: () => void;
-  isDemo: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -38,9 +42,9 @@ const NAV_ITEMS: {
     icon: LayoutDashboard,
   },
   {
-    id: 'whatsapp',
-    label: 'Catat Chat & Struk',
-    sublabel: 'Input teks & foto struk',
+    id: 'chat',
+    label: 'Catat Chat & Nota',
+    sublabel: 'Input teks & scan nota asli',
     icon: MessageSquare,
   },
   {
@@ -63,8 +67,8 @@ const NAV_ITEMS: {
   },
   {
     id: 'integrations',
-    label: 'Integrasi Bot',
-    sublabel: 'Telegram & WhatsApp API',
+    label: 'Bot Telegram',
+    sublabel: 'Hubungkan Bot Telegram',
     icon: Bot,
   },
   {
@@ -79,15 +83,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   alertCount,
-  onResetSimulation,
+  hasData,
+  isSeedingData,
+  onSeedSampleData,
+  onClearData,
   onBackToLanding,
-  isDemo,
   mobileOpen,
   onCloseMobile,
 }) => {
   const handleSelect = (tab: AppTab) => {
     onSelectTab(tab);
     onCloseMobile();
+  };
+
+  const handleClear = () => {
+    if (
+      window.confirm(
+        'Kosongkan semua transaksi, katalog produk, stok, dan riwayat chat di akun ini? Anda dapat memulai ulang dari nol atau memuat contoh data lagi.'
+      )
+    ) {
+      onClearData();
+    }
   };
 
   const content = (
@@ -162,9 +178,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="text-[11px] font-semibold text-[#1B4332]">Aktif</span>
           </div>
           <p className="mt-1 text-[11px] text-[#78716C] leading-relaxed">
-            Rp29.000/bulan · Scan Struk, Bot Telegram &amp; Laporan KUR
+            Rp29.000/bulan · Scan Nota Asli, Bot Telegram &amp; Laporan KUR
           </p>
         </div>
+
+        {!hasData ? (
+          <button
+            type="button"
+            disabled={isSeedingData}
+            onClick={onSeedSampleData}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#C5DDD0] bg-[#EDF5F0] px-3 py-2 text-xs font-semibold text-[#1B4332] hover:bg-[#E1EFE6] transition disabled:opacity-60"
+          >
+            {isSeedingData ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Database className="h-3.5 w-3.5" />
+            )}
+            Isi Contoh Data Toko PC
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={isSeedingData}
+            onClick={handleClear}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E7C6B3] bg-[#FDF4EE] px-3 py-2 text-xs font-semibold text-[#9A3412] hover:bg-[#FAE9DD] transition disabled:opacity-60"
+          >
+            {isSeedingData ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="h-3.5 w-3.5" />
+            )}
+            Kosongkan Data Usaha
+          </button>
+        )}
 
         <button
           type="button"
@@ -174,17 +220,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Home className="h-3.5 w-3.5" />
           Halaman Utama
         </button>
-
-        {isDemo && (
-          <button
-            type="button"
-            onClick={onResetSimulation}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#DDD6C7] bg-[#FAF8F4]/80 px-3 py-2 text-xs font-semibold text-[#57534E] hover:bg-white hover:text-[#1C1917] transition"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Data Simulasi
-          </button>
-        )}
       </div>
     </div>
   );

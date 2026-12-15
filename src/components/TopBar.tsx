@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogIn, LogOut, Menu, MessageSquarePlus, Store } from 'lucide-react';
+import { LogOut, Menu, MessageSquarePlus, Store } from 'lucide-react';
 import { AppTab, BusinessProfile, PeriodFilter } from '../types';
 
 interface TopBarProps {
@@ -7,42 +7,40 @@ interface TopBarProps {
   business: BusinessProfile;
   period: PeriodFilter;
   realtimeConnected: boolean;
-  isSignedIn: boolean;
   onPeriodChange: (period: PeriodFilter) => void;
-  onJumpToWhatsApp: () => void;
-  onOpenAuth: () => void;
+  onJumpToChat: () => void;
   onSignOut: () => void;
   onOpenMobileMenu: () => void;
 }
 
 const TAB_TITLES: Record<AppTab, { title: string; subtitle: string }> = {
   dashboard: {
-    title: 'Ringkasan Pembukuan Usaha',
-    subtitle: 'Pantau omzet, pengeluaran usaha, laba bersih, dan tren harian',
+    title: 'Ringkasan Pembukuan Toko',
+    subtitle: 'Pantau omzet, kulakan komponen, laba bersih, dan tren harian',
   },
-  whatsapp: {
-    title: 'Catat via Chat & Foto Struk',
-    subtitle: 'Ketik transaksi harian atau unggah nota belanja untuk pencatatan otomatis',
+  chat: {
+    title: 'Catat via Chat & Scan Nota Asli',
+    subtitle: 'Ketik transaksi jual-beli part PC/laptop atau unggah foto nota pembelian',
   },
   hpp: {
     title: 'Analisis Produk, HPP & Simulasi Harga',
-    subtitle: 'Evaluasi margin per menu dan uji skenario kenaikan harga bahan baku',
+    subtitle: 'Evaluasi margin part PC/laptop & jasa rakit serta simulasi harga jual',
   },
   insights: {
     title: 'Insight Business Intelligence & Stok',
-    subtitle: 'Rekomendasi keputusan praktis, konsultan BI, dan peringatan umur stok',
+    subtitle: 'Rekomendasi keputusan bisnis, konsultan BI, dan prediksi stok komponen',
   },
   reports: {
     title: 'Laporan Laba-Rugi & Kelayakan KUR',
     subtitle: 'Laporan keuangan formal siap ekspor PDF untuk pengajuan modal bank',
   },
   integrations: {
-    title: 'Integrasi Bot Telegram & WhatsApp',
-    subtitle: 'Sambungkan ponsel untuk mencatat transaksi langsung ke buku kas',
+    title: 'Integrasi Bot Telegram',
+    subtitle: 'Hubungkan ponsel ke akun toko untuk mencatat transaksi & foto nota real-time',
   },
   pricing: {
     title: 'Paket Berlangganan & Kalkulator ROI',
-    subtitle: 'Struktur paket SaaS RWPU serta simulasi penghematan untuk UMKM',
+    subtitle: 'Struktur paket SaaS RWPU serta simulasi penghematan modal kerja',
   },
 };
 
@@ -51,10 +49,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   business,
   period,
   realtimeConnected,
-  isSignedIn,
   onPeriodChange,
-  onJumpToWhatsApp,
-  onOpenAuth,
+  onJumpToChat,
   onSignOut,
   onOpenMobileMenu,
 }) => {
@@ -77,8 +73,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               <h1 className="font-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#1C1917]">
                 {info.title}
               </h1>
-              <span className="rounded bg-[#EDE8DE] px-2 py-0.5 text-[11px] font-medium text-[#57534E]">
-                {business.isDemo ? 'Mode Simulasi' : 'Akun Terdaftar'}
+              <span className="rounded bg-[#EDF5F0] border border-[#C5DDD0] px-2 py-0.5 text-[11px] font-medium text-[#1B4332]">
+                Akun Aktif
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#78716C]">
@@ -128,10 +124,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             ))}
           </div>
 
-          {activeTab !== 'whatsapp' && (
+          {activeTab !== 'chat' && (
             <button
               type="button"
-              onClick={onJumpToWhatsApp}
+              onClick={onJumpToChat}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B4332] px-3.5 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#143326] transition"
             >
               <MessageSquarePlus className="h-4 w-4" />
@@ -139,25 +135,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             </button>
           )}
 
-          {isSignedIn ? (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F3EFE7] transition"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Keluar
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F3EFE7] transition"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Masuk / Daftar
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F3EFE7] transition"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Keluar
+          </button>
         </div>
       </div>
     </header>

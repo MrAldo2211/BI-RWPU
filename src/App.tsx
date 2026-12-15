@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
 import { BotIntegrationPage } from './components/BotIntegrationPage';
@@ -42,6 +42,18 @@ export function App() {
   const [period, setPeriod] = useState<PeriodFilter>('14d');
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const prevUserIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const currentUid = store.session?.user?.id ?? null;
+    if (currentUid && !prevUserIdRef.current) {
+      setViewMode('app');
+      setAuthModalMode(null);
+    } else if (!currentUid && prevUserIdRef.current) {
+      setViewMode('landing');
+    }
+    prevUserIdRef.current = currentUid;
+  }, [store.session?.user?.id]);
+
   const filteredTransactions = useMemo(
     () => filterTransactionsByPeriod(store.transactions, period),
     [store.transactions, period]
@@ -74,11 +86,23 @@ export function App() {
     [stockForecast, insights]
   );
 
+  const hasData =
+    store.transactions.length > 0 || store.products.length > 0 || store.stocks.length > 0;
+
+  if (!store.authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF8F4] text-[#57534E] gap-2.5 text-sm font-medium">
+        <Loader2 className="h-5 w-5 animate-spin text-[#1B4332]" />
+        Menyiapkan Ronggo Warsito Pranoto Utomo (RWPU)...
+      </div>
+    );
+  }
+
   return (
     <>
-      {viewMode === 'landing' ? (
+      {!store.session || viewMode === 'landing' ? (
         <LandingPage
-          onEnterDemo={() => setViewMode('app')}
+          onGoToDashboard={() => setViewMode('app')}
           onOpenAuth={(mode) => setAuthModalMode(mode)}
           isSignedIn={Boolean(store.session)}
           businessName={store.business.name}
@@ -89,9 +113,11 @@ export function App() {
             activeTab={activeTab}
             onSelectTab={setActiveTab}
             alertCount={criticalAlertCount}
-            onResetSimulation={store.resetDemoData}
+            hasData={hasData}
+            isSeedingData={store.isSeedingData}
+            onSeedSampleData={store.seedSamplePcStoreData}
+            onClearData={store.clearBusinessData}
             onBackToLanding={() => setViewMode('landing')}
-            isDemo={Boolean(store.business.isDemo)}
             mobileOpen={mobileOpen}
             onCloseMobile={() => setMobileOpen(false)}
           />
@@ -102,11 +128,12 @@ export function App() {
               business={store.business}
               period={period}
               realtimeConnected={store.realtimeConnected}
-              isSignedIn={Boolean(store.session)}
               onPeriodChange={setPeriod}
-              onJumpToWhatsApp={() => setActiveTab('whatsapp')}
-              onOpenAuth={() => setAuthModalMode('login')}
-              onSignOut={store.signOut}
+              onJumpToChat={() => setActiveTab('chat')}
+              onSignOut={async () => {
+                await store.signOut();
+                setViewMode('landing');
+              }}
               onOpenMobileMenu={() => setMobileOpen(true)}
             />
 
@@ -114,7 +141,7 @@ export function App() {
               {store.loadingCloud ? (
                 <div className="flex h-64 items-center justify-center gap-2.5 text-sm font-medium text-[#57534E]">
                   <Loader2 className="h-5 w-5 animate-spin text-[#1B4332]" />
-                  Memuat buku kas dari Supabase Cloud...
+                  Memuat pembukuan toko dari Supabase Cloud...
                 </div>
               ) : (
                 <>
@@ -125,11 +152,13 @@ export function App() {
                       expenseBreakdown={expenseBreakdown}
                       productPerformance={productPerformance}
                       recentTransactions={filteredTransactions}
+                      isSeedingData={store.isSeedingData}
+                      onSeedSampleData={store.seedSamplePcStoreData}
                       onNavigate={setActiveTab}
                     />
                   )}
 
-                  {activeTab === 'whatsapp' && (
+                  {activeTab === 'chat' && (
                     <WhatsAppSimulator
                       messages={store.messages}
                       kpis={kpis}
@@ -193,15 +222,7 @@ export function App() {
               <strong className="font-semibold text-[#57534E]">
                 Ronggo Warsito Pranoto Utomo (RWPU)
               </strong>{' '}
-              ·{' '}
-              {store.business.isDemo ? (
-                <>
-                  Data Simulasi Studi Kasus UMKM ({store.business.name})
-                </>
-              ) : (
-                <>Workspace UMKM Aktif: {store.business.name}</>
-              )}{' '}
-              · Proyek Akhir Business Intelligence
+              · Workspace Aktif: {store.business.name} · Proyek Akhir Business Intelligence
             </footer>
           </div>
         </div>
@@ -212,13 +233,7 @@ export function App() {
           initialMode={authModalMode}
           onClose={() => setAuthModalMode(null)}
           onLogin={store.signInWithEmail}
-          onRegister={async (params) => {
-            const res = await store.signUpWithBusiness(params);
-            if (!res.needsEmailConfirmation) {
-              setViewMode('app');
-            }
-            return res;
-          }}
+          onRegister={store.signUpWithBusiness}
         />
       )}
 

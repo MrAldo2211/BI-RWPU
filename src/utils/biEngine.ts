@@ -61,9 +61,12 @@ export interface KurReadiness {
 }
 
 const EXPENSE_COLORS: Record<string, string> = {
+  'Kulakan Komponen': '#1B4332',
   'Bahan Baku': '#1B4332',
+  'Gaji Teknisi': '#3F4E4F',
   'Gaji Karyawan': '#3F4E4F',
   Operasional: '#B45309',
+  'Packaging & Kirim': '#78716C',
   Kemasan: '#78716C',
   'Pribadi (Tercampur)': '#9A3412',
 };
@@ -185,8 +188,8 @@ export function computeProductAnalytics(
     const grossProfit = sold.rev - totalHpp;
 
     let status: ProductPerformance['status'] = 'Sehat';
-    if (marginPct < 25) status = 'Perlu Evaluasi';
-    else if (marginPct < 38) status = 'Margin Tipis';
+    if (marginPct < 10) status = 'Perlu Evaluasi';
+    else if (marginPct < 15) status = 'Margin Tipis';
 
     return {
       product,
@@ -249,13 +252,14 @@ export function generateBiInsights(
   const criticalStocks = stockForecast.filter((s) => s.status === 'Kritis');
   if (criticalStocks.length > 0) {
     const first = criticalStocks[0];
+    const dailyRevenueImpact = Math.max(250000, Math.round(first.item.dailyUsage * first.item.unitCost * 1.2));
     insights.push({
       id: 'ins-stock-critical',
       severity: 'critical',
       title: `Stok ${first.item.name} Tersisa ${first.daysLeft.toFixed(1)} Hari`,
-      description: `Dengan pemakaian rata-rata ${first.item.dailyUsage} ${first.item.unit}/hari, stok saat ini (${first.item.currentStock} ${first.item.unit}) berisiko habis sebelum akhir pekan.`,
-      recommendation: `Segera restock ${first.recommendedQty} ${first.item.unit} (estimasi biaya ${formatRupiah(first.estimatedRestockCost)}) agar operasional menu utama tidak terhenti.`,
-      impactEstimate: `Cegah potensi hilang omzet ~${formatRupiah(450000)}/hari`,
+      description: `Dengan penjualan/pemakaian rata-rata ${first.item.dailyUsage} ${first.item.unit}/hari, stok saat ini (${first.item.currentStock} ${first.item.unit}) berisiko habis dan menghambat order pelanggan.`,
+      recommendation: `Segera restock ${first.recommendedQty} ${first.item.unit} (estimasi modal ${formatRupiah(first.estimatedRestockCost)}) agar stok komponen utama tetap siap jual.`,
+      impactEstimate: `Cegah potensi hilang omzet ~${formatRupiah(dailyRevenueImpact)}/hari`,
       actionLabel: 'Catat Restock Sekarang',
       targetTab: 'insights',
     });
@@ -265,14 +269,17 @@ export function generateBiInsights(
   const lowMarginProducts = prodPerf.filter((p) => p.status !== 'Sehat');
   if (lowMarginProducts.length > 0) {
     const weakest = [...lowMarginProducts].sort((a, b) => a.marginPct - b.marginPct)[0];
-    const suggestedIncrease = 2000;
-    const estMonthlyExtra = Math.max(weakest.qtySold, 25) * 2 * suggestedIncrease;
+    const suggestedIncrease = Math.max(
+      25000,
+      Math.round((weakest.product.sellingPrice * 0.05) / 5000) * 5000
+    );
+    const estMonthlyExtra = Math.max(weakest.qtySold, 4) * 2 * suggestedIncrease;
     insights.push({
       id: 'ins-margin-warning',
       severity: 'warning',
       title: `Margin "${weakest.product.name}" Tertekan (${weakest.marginPct.toFixed(1)}%)`,
-      description: `Harga jual ${formatRupiah(weakest.product.sellingPrice)} dengan HPP ${formatRupiah(weakest.product.hpp)} hanya menyisakan laba ${formatRupiah(weakest.unitProfit)} per porsi.`,
-      recommendation: `Uji naikkan harga jual +${formatRupiah(suggestedIncrease)} atau optimasi porsi bumbu di Simulasi What-If HPP.`,
+      description: `Harga jual ${formatRupiah(weakest.product.sellingPrice)} dengan HPP distributor ${formatRupiah(weakest.product.hpp)} menyisakan laba ${formatRupiah(weakest.unitProfit)} per unit.`,
+      recommendation: `Uji penyesuaian harga +${formatRupiah(suggestedIncrease)} atau tawarkan bundling Jasa Rakit / Thermal Paste di Simulasi What-If HPP.`,
       impactEstimate: `+${formatRupiah(estMonthlyExtra)} tambahan laba/bulan`,
       actionLabel: 'Buka Simulasi HPP',
       targetTab: 'hpp',
@@ -285,8 +292,8 @@ export function generateBiInsights(
       id: 'ins-personal-leak',
       severity: 'warning',
       title: `Terdeteksi Uang Pribadi Tercampur (${formatRupiah(kpis.personalLeakage)})`,
-      description: `Sistem WhatsApp mendeteksi ${formatRupiah(kpis.personalLeakage)} pengambilan kas untuk keperluan non-usaha (bensin/pulsa pribadi) dalam periode ini.`,
-      recommendation: `Tetapkan gaji pemilik tetap per minggu agar arus kas modal bahan baku tidak tergerus tanpa disadari.`,
+      description: `Sistem Telegram & Web mendeteksi ${formatRupiah(kpis.personalLeakage)} pengambilan kas toko untuk keperluan non-usaha dalam periode ini.`,
+      recommendation: `Tetapkan gaji pemilik tetap per bulan agar modal putar stok part PC/laptop tidak ikut tergerus.`,
       impactEstimate: `Mengamankan ${formatRupiah(kpis.personalLeakage * 2)}/bulan modal kerja`,
       actionLabel: 'Lihat Laporan P&L',
       targetTab: 'reports',
@@ -294,16 +301,16 @@ export function generateBiInsights(
   }
 
   // 4. Profit driver opportunity
-  if (prodPerf.length > 0) {
+  if (prodPerf.length > 0 && prodPerf[0].qtySold > 0) {
     const star = prodPerf[0];
     insights.push({
       id: 'ins-profit-star',
       severity: 'opportunity',
       title: `"${star.product.name}" Menyumbang ${star.profitSharePct.toFixed(0)}% Total Laba Kotor`,
-      description: `Menu ini terjual ${star.qtySold} porsi dengan margin sehat ${star.marginPct.toFixed(1)}%. Ini adalah mesin uang utama kedai Anda.`,
-      recommendation: `Buat paket bundling "Ayam Geprek + ${star.product.name}" dengan diskon Rp2.000 untuk mendongkrak rata-rata nilai order.`,
-      impactEstimate: `Potensi naik omzet +15%–20% per transaksi`,
-      actionLabel: 'Cek Detail Menu',
+      description: `Item ini terjual ${star.qtySold} unit dengan margin ${star.marginPct.toFixed(1)}%. Ini merupakan penggerak laba utama toko Anda.`,
+      recommendation: `Promosikan paket bundling "${star.product.name} + Jasa Rakit / Repaste" untuk mendongkrak margin per transaksi.`,
+      impactEstimate: `Potensi naik margin +10%–18% per order`,
+      actionLabel: 'Cek Detail Produk',
       targetTab: 'hpp',
     });
   }
