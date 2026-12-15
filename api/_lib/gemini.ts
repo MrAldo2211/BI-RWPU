@@ -45,6 +45,13 @@ function formatIdr(val: number): string {
   return `Rp${new Intl.NumberFormat('id-ID').format(Math.round(Math.abs(val)))}`;
 }
 
+const GEMINI_MODEL_FALLBACKS = [
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+] as const;
+
 const SLANG_NOMINAL_MAP: { pattern: RegExp; amount: number }[] = [
   { pattern: /\bsetengah\s+juta\b/i, amount: 500_000 },
   { pattern: /\bsejuta\b/i, amount: 1_000_000 },
@@ -122,78 +129,73 @@ function extractFallbackAmount(rawText: string): number | null {
   return null;
 }
 
-function fallbackDeterministicParse(
-  rawText: string,
-  products: ProductPromptItem[]
-): GeminiParseResult {
-  const text = (rawText || '').trim();
-  const lower = text.toLowerCase();
+const PERSONAL_LEAK_WORDS = [
+  'pribadi',
+  'keluarga',
+  'bensin motor',
+  'pulsa pribadi',
+  'jajan anak',
+  'ambil kas',
+  'nilep',
+  'keperluan rumah',
+];
 
-  const personalWords = [
-    'pribadi',
-    'keluarga',
-    'bensin motor',
-    'pulsa pribadi',
-    'jajan anak',
-    'ambil kas',
-    'nilep',
-    'keperluan rumah',
-  ];
-  const isPersonalLeak = personalWords.some((k) => lower.includes(k));
-  const expenseWords = [
-    'beli',
-    'belanja',
-    'bayar',
-    'keluar',
-    'gaji',
-    'listrik',
-    'wifi',
-    'gas',
-    'sewa',
-    'bensin',
-    'restock',
-    'ambil',
-    'kulakan',
-    'jajan',
-  ];
-  const incomeWords = [
-    'jual',
-    'laku',
-    'terjual',
-    'order',
-    'masuk',
-    'omzet',
-    'gofood',
-    'grabfood',
-    'qris',
-    'dapet',
-    'dapat',
-  ];
+const EXPENSE_WORDS = [
+  'beli',
+  'belanja',
+  'bayar',
+  'keluar',
+  'gaji',
+  'listrik',
+  'wifi',
+  'gas',
+  'sewa',
+  'bensin',
+  'restock',
+  'ambil',
+  'kulakan',
+  'jajan',
+];
 
-  const hasExpenseWord = expenseWords.some((k) => lower.includes(k));
-  const hasIncomeWord = incomeWords.some((k) => lower.includes(k));
-  const amount = extractFallbackAmount(text);
+const INCOME_WORDS = [
+  'jual',
+  'laku',
+  'terjual',
+  'order',
+  'masuk',
+  'omzet',
+  'gofood',
+  'grabfood',
+  'qris',
+  'dapet',
+  'dapat',
+];
 
-  if (
-    looksLikeQuestionOrChitChat(text) ||
-    !hasExplicitNominal(text) ||
-    amount === null ||
-    amount <= 0 ||
-    (!isPersonalLeak && !hasExpenseWord && !hasIncomeWord)
-  ) {
-    return {
-      usedAi: false,
-      intent: text.includes('?') ? 'question' : 'chat',
-      transactions: [],
-      botReply:
-        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
-      parsedSummary: '',
-    };
+function parseSingleFallbackClause(
+  rawClause: string,
+  products: ProductPromptItem[],
+  inheritedType?: 'pemasukan' | 'pengeluaran'
+): ParsedTransactionItem | null {
+  const clause = (rawClause || '').trim();
+  const lower = clause.toLowerCase();
+  const amount = extractFallbackAmount(clause);
+  if (amount === null || amount <= 0) {
+    return null;
   }
 
-  let type: 'pemasukan' | 'pengeluaran' = 'pemasukan';
+  const isPersonalLeak = PERSONAL_LEAK_WORDS.some((k) => lower.includes(k));
+  const hasExpenseWord = EXPENSE_WORDS.some((k) => lower.includes(k));
+  const hasIncomeWord = INCOME_WORDS.some((k) => lower.includes(k));
+
+  let type: 'pemasukan' | 'pengeluaran';
   if (isPersonalLeak || hasExpenseWord) {
     type = 'pengeluaran';
+  } else if (hasIncomeWord) {
+    type = 'pemasukan';
+  } else if (inheritedType) {
+    type = inheritedType;
+  } else {
+    return null;
   }
 
   let category: ParsedTransactionItem['category'] = 'Penjualan';
@@ -201,8 +203,17 @@ function fallbackDeterministicParse(
     if (isPersonalLeak) category = 'Pribadi (Tercampur)';
     else if (lower.includes('gaji') || lower.includes('karyawan')) category = 'Gaji Karyawan';
     else if (lower.includes('cup') || lower.includes('kemasan') || lower.includes('plastik')) category = 'Kemasan';
-    else if (lower.includes('listrik') || lower.includes('wifi') || lower.includes('gas') || lower.includes('air') || lower.includes('es batu')) category = 'Operasional';
-    else category = 'Bahan Baku';
+    else if (
+      lower.includes('listrik') ||
+      lower.includes('wifi') ||
+      lower.includes('gas') ||
+      lower.includes('air') ||
+      lower.includes('es batu')
+    ) {
+      category = 'Operasional';
+    } else {
+      category = 'Bahan Baku';
+    }
   }
 
   const qtyMatch = lower.match(/(?:jual|laku|terjual|order|beli)\s+(\d{1,3})\b/);
@@ -216,10 +227,10 @@ function fallbackDeterministicParse(
     });
   }
 
-  const item: ParsedTransactionItem = {
+  return {
     type,
     category,
-    description: text.slice(0, 120),
+    description: clause.slice(0, 120),
     amount,
     product_slug: matched?.slug ?? null,
     qty: matched ? qty : null,
@@ -227,13 +238,77 @@ function fallbackDeterministicParse(
     stock_slug: matched?.stock_slug ?? null,
     stock_delta: 0,
   };
+}
 
-  const summary = `${type === 'pemasukan' ? 'PEMASUKAN' : 'PENGELUARAN'} • ${category} • ${formatIdr(amount)}`;
-  const botReply = isPersonalLeak
-    ? `Peringatan Kas Tercampur! Pengeluaran pribadi ${formatIdr(amount)} dipisahkan ke kategori "Pribadi (Tercampur)" agar laba usaha tetap akurat.`
-    : `Tercatat! ${summary} sudah masuk pembukuan & dashboard diperbarui.`;
+function fallbackDeterministicParse(
+  rawText: string,
+  products: ProductPromptItem[]
+): GeminiParseResult {
+  const text = (rawText || '').trim();
 
-  return { usedAi: false, intent: 'transaction', transactions: [item], botReply, parsedSummary: summary };
+  if (looksLikeQuestionOrChitChat(text) || !hasExplicitNominal(text)) {
+    return {
+      usedAi: false,
+      intent: text.includes('?') ? 'question' : 'chat',
+      transactions: [],
+      botReply:
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+      parsedSummary: '',
+    };
+  }
+
+  const segments = text
+    .split(
+      /\s*(?:,\s*(?:terus|trus|lalu|sama|dan|juga)\s+|;\s*|\n+|,\s+|\s+(?:terus|trus|lalu)\s+|\s+(?:sama|dan|&)\s+)/i
+    )
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const nominalSegments = segments.filter((seg) => hasExplicitNominal(seg));
+  const items: ParsedTransactionItem[] = [];
+
+  if (nominalSegments.length >= 2) {
+    let lastType: 'pemasukan' | 'pengeluaran' | undefined;
+    for (const seg of nominalSegments) {
+      const parsedItem = parseSingleFallbackClause(seg, products, lastType);
+      if (parsedItem) {
+        items.push(parsedItem);
+        lastType = parsedItem.type;
+      }
+    }
+  } else {
+    const single = parseSingleFallbackClause(text, products);
+    if (single) {
+      items.push(single);
+    }
+  }
+
+  if (items.length === 0) {
+    return {
+      usedAi: false,
+      intent: text.includes('?') ? 'question' : 'chat',
+      transactions: [],
+      botReply:
+        'Pesan ini tidak dicatat ke pembukuan karena bukan transaksi atau nominal rupiahnya belum disebutkan. Untuk mencatat, ketik santai saja beserta nominalnya, contoh: "laku 5 kopi susu 90rb" atau "beli gas 22rb".',
+      parsedSummary: '',
+    };
+  }
+
+  if (items.length === 1) {
+    const item = items[0];
+    const summary = `${item.type === 'pemasukan' ? 'PEMASUKAN' : 'PENGELUARAN'} • ${item.category} • ${formatIdr(item.amount)}`;
+    const botReply = item.is_personal_leak
+      ? `Peringatan Kas Tercampur! Pengeluaran pribadi ${formatIdr(item.amount)} dipisahkan ke kategori "Pribadi (Tercampur)" agar laba usaha tetap akurat.`
+      : `Tercatat! ${summary} sudah masuk pembukuan & dashboard diperbarui.`;
+    return { usedAi: false, intent: 'transaction', transactions: items, botReply, parsedSummary: summary };
+  }
+
+  const summary = items
+    .map((it) => `${it.type === 'pemasukan' ? '+' : '-'}${formatIdr(it.amount)} (${it.category})`)
+    .join(', ');
+  const botReply = `Tercatat ${items.length} transaksi sekaligus (${summary}) & dashboard diperbarui.`;
+
+  return { usedAi: false, intent: 'transaction', transactions: items, botReply, parsedSummary: summary };
 }
 
 async function callGeminiEndpoint(
@@ -245,6 +320,7 @@ async function callGeminiEndpoint(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: 'POST',
+      signal: AbortSignal.timeout(8000),
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey,
@@ -355,14 +431,21 @@ ATURAN SANGAT KETAT:
   }
 
   try {
-    let res = await callGeminiEndpoint('gemini-3.5-flash-lite', apiKey, parts);
-    if (!res.ok) {
-      console.error('Gemini 3.5 flash lite error:', res.status, await res.text());
-      res = await callGeminiEndpoint('gemini-flash-latest', apiKey, parts);
+    let res: Response | null = null;
+    for (const model of GEMINI_MODEL_FALLBACKS) {
+      try {
+        const candidate = await callGeminiEndpoint(model, apiKey, parts);
+        if (candidate.ok) {
+          res = candidate;
+          break;
+        }
+        console.error(`Gemini ${model} error:`, candidate.status, await candidate.text());
+      } catch (modelErr) {
+        console.error(`Gemini ${model} fetch exception:`, modelErr);
+      }
     }
 
-    if (!res.ok) {
-      console.error('Gemini fallback model error:', res.status, await res.text());
+    if (!res) {
       return fallbackDeterministicParse(text, products);
     }
 
@@ -462,35 +545,39 @@ Pertanyaan Pemilik Usaha: "${params.question}"
 Jawab dalam bahasa Indonesia yang ramah, praktis, mudah dipahami pemilik warung/UMKM (maksimal 4-5 kalimat atau 3 poin singkat), wajib menyebut angka nyata dalam Rupiah/persentase dari data di atas.`;
 
   try {
-    const models = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
-    for (const model of models) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-          },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.3 },
-          }),
+    for (const model of GEMINI_MODEL_FALLBACKS) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: 'POST',
+            signal: AbortSignal.timeout(8000),
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.3 },
+            }),
+          }
+        );
+
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: { content?: { parts?: { text?: string }[] } }[];
+          };
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          return {
+            usedAi: true,
+            answer: text || 'Belum ada jawaban dari asisten AI.',
+          };
         }
-      );
 
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: { content?: { parts?: { text?: string }[] } }[];
-        };
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        return {
-          usedAi: true,
-          answer: text || 'Belum ada jawaban dari asisten AI.',
-        };
+        console.error(`Gemini advisor error (${model}):`, res.status, await res.text());
+      } catch (modelErr) {
+        console.error(`Gemini advisor fetch exception (${model}):`, modelErr);
       }
-
-      console.error(`Gemini advisor error (${model}):`, res.status, await res.text());
     }
 
     return {
