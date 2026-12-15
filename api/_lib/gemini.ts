@@ -355,9 +355,9 @@ ATURAN SANGAT KETAT:
   }
 
   try {
-    let res = await callGeminiEndpoint('gemini-2.5-flash', apiKey, parts);
+    let res = await callGeminiEndpoint('gemini-3.5-flash-lite', apiKey, parts);
     if (!res.ok) {
-      console.error('Gemini 2.5 flash error:', res.status, await res.text());
+      console.error('Gemini 3.5 flash lite error:', res.status, await res.text());
       res = await callGeminiEndpoint('gemini-flash-latest', apiKey, parts);
     }
 
@@ -462,7 +462,7 @@ Pertanyaan Pemilik Usaha: "${params.question}"
 Jawab dalam bahasa Indonesia yang ramah, praktis, mudah dipahami pemilik warung/UMKM (maksimal 4-5 kalimat atau 3 poin singkat), wajib menyebut angka nyata dalam Rupiah/persentase dari data di atas.`;
 
   try {
-    const models = ['gemini-2.5-flash', 'gemini-flash-latest'];
+    const models = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
     for (const model of models) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
