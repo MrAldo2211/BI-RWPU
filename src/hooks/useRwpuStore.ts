@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import {
   BUSINESS_PROFILE,
@@ -109,6 +109,9 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
   const [realtimeConnected, setRealtimeConnected] = useState<boolean>(false);
   const [isAiProcessing, setIsAiProcessing] = useState<boolean>(false);
   const [isSeedingData, setIsSeedingData] = useState<boolean>(false);
+  const ensuringBusinessRef = useRef<Map<string, Promise<Record<string, unknown> | null>>>(
+    new Map()
+  );
 
   const ensureUserBusiness = useCallback(
     async (
@@ -122,68 +125,84 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
     ): Promise<Record<string, unknown> | null> => {
       if (!supabase) return null;
 
-      const { data: existing } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('owner_id', user.id)
-        .limit(1)
-        .maybeSingle();
-
-      if (existing) {
-        return existing as Record<string, unknown>;
+      const inFlight = ensuringBusinessRef.current.get(user.id);
+      if (inFlight) {
+        return inFlight;
       }
 
-      const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
-      const businessName =
-        overrides?.businessName?.trim() ||
-        (typeof meta.business_name === 'string' && meta.business_name.trim()) ||
-        'Toko Komputer Saya';
-      const ownerName =
-        overrides?.ownerName?.trim() ||
-        (typeof meta.owner_name === 'string' && meta.owner_name.trim()) ||
-        user.email?.split('@')[0] ||
-        'Pemilik Toko';
-      const category =
-        overrides?.category?.trim() ||
-        (typeof meta.category === 'string' && meta.category.trim()) ||
-        'Toko Komponen PC & Laptop';
-      const city =
-        overrides?.city?.trim() ||
-        (typeof meta.city === 'string' && meta.city.trim()) ||
-        'Indonesia';
-      const linkCode = generateLinkCode();
+      const task = (async (): Promise<Record<string, unknown> | null> => {
+        if (!supabase) return null;
 
-      const { data: created, error: insertErr } = await supabase
-        .from('businesses')
-        .insert({
-          owner_id: user.id,
-          name: businessName,
-          owner_name: ownerName,
-          category,
-          city,
-          outlets: 1,
-          employees: 2,
-          whatsapp_number: '',
-          plan: 'Paket Juragan (Rp29.000/bln)',
-          link_code: linkCode,
-          is_demo: false,
-        })
-        .select()
-        .single();
+        const { data: existing } = await supabase
+          .from('businesses')
+          .select('*')
+          .eq('owner_id', user.id)
+          .limit(1)
+          .maybeSingle();
 
-      if (insertErr || !created) {
-        throw new Error(insertErr?.message || 'Gagal membuat profil toko di database.');
+        if (existing) {
+          return existing as Record<string, unknown>;
+        }
+
+        const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+        const businessName =
+          overrides?.businessName?.trim() ||
+          (typeof meta.business_name === 'string' && meta.business_name.trim()) ||
+          'Toko Komputer Saya';
+        const ownerName =
+          overrides?.ownerName?.trim() ||
+          (typeof meta.owner_name === 'string' && meta.owner_name.trim()) ||
+          user.email?.split('@')[0] ||
+          'Pemilik Toko';
+        const category =
+          overrides?.category?.trim() ||
+          (typeof meta.category === 'string' && meta.category.trim()) ||
+          'Toko Komponen PC & Laptop';
+        const city =
+          overrides?.city?.trim() ||
+          (typeof meta.city === 'string' && meta.city.trim()) ||
+          'Indonesia';
+        const linkCode = generateLinkCode();
+
+        const { data: created, error: insertErr } = await supabase
+          .from('businesses')
+          .insert({
+            owner_id: user.id,
+            name: businessName,
+            owner_name: ownerName,
+            category,
+            city,
+            outlets: 1,
+            employees: 2,
+            whatsapp_number: '',
+            plan: 'Paket Juragan (Rp29.000/bln)',
+            link_code: linkCode,
+            is_demo: false,
+          })
+          .select()
+          .single();
+
+        if (insertErr || !created) {
+          throw new Error(insertErr?.message || 'Gagal membuat profil toko di database.');
+        }
+
+        await supabase.from('chat_messages').insert({
+          business_id: created.id,
+          channel: 'web',
+          sender: 'bot',
+          text: buildWelcomeMessage(ownerName, businessName, linkCode),
+          timestamp_label: getCurrentTimeHm(),
+        });
+
+        return created as Record<string, unknown>;
+      })();
+
+      ensuringBusinessRef.current.set(user.id, task);
+      try {
+        return await task;
+      } finally {
+        ensuringBusinessRef.current.delete(user.id);
       }
-
-      await supabase.from('chat_messages').insert({
-        business_id: created.id,
-        channel: 'web',
-        sender: 'bot',
-        text: buildWelcomeMessage(ownerName, businessName, linkCode),
-        timestamp_label: getCurrentTimeHm(),
-      });
-
-      return created as Record<string, unknown>;
     },
     []
   );
@@ -332,6 +351,25 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
       return;
     }
 
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const authError =
+      hashParams.get('error_description') ||
+      searchParams.get('error_description') ||
+      hashParams.get('error') ||
+      searchParams.get('error');
+
+    if (authError) {
+      onNotify(
+        'Link konfirmasi tidak valid atau sudah kedaluwarsa. Silakan daftar ulang atau coba masuk.'
+      );
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    const authType = hashParams.get('type') || searchParams.get('type');
+    const isSignupConfirmation = authType === 'signup' || authType === 'email';
+    let notifiedConfirm = false;
+
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setAuthReady(true);
@@ -340,14 +378,24 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       setAuthReady(true);
       loadBusinessWorkspace(nextSession?.user?.id ?? null, nextSession?.user ?? null);
+
+      if (event === 'SIGNED_IN' && nextSession) {
+        if (isSignupConfirmation && !notifiedConfirm) {
+          notifiedConfirm = true;
+          onNotify('Email berhasil dikonfirmasi! Selamat datang di RWPU.');
+        }
+        if (window.location.hash || searchParams.has('code')) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
     });
 
     return () => subscription.unsubscribe();
-  }, [loadBusinessWorkspace]);
+  }, [loadBusinessWorkspace, onNotify]);
 
   // Supabase Realtime subscription
   useEffect(() => {
@@ -1036,6 +1084,7 @@ export function useRwpuStore(onNotify: (msg: string) => void) {
       email: params.email,
       password: params.password,
       options: {
+        emailRedirectTo: window.location.origin,
         data: {
           business_name: params.businessName,
           owner_name: params.ownerName,
